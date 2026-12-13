@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BUP Extra Income</title>
+<meta name="claude:search" content="An extra income tracker for Bangladesh University of Professionals (BUP). A big green circle shows the running total with a red progress ring toward a 10,00,000 taka target. Tap it to open an Excel-style statement, add or remove entries, and download a CSV. Looks like a green and gold university dashboard.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins','Hind Siliguri',sans-serif;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);min-height:100vh;display:flex;flex-direction:column;color:#1e293b}
+header{background:linear-gradient(135deg,#022c22 0%,#064e3b 50%,#047857 100%);color:#fff;padding:20px 16px;box-shadow:0 6px 20px rgba(2,44,34,.25);border-bottom:4px solid #eab308}
+.header-container{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:center}
+.header-monogram{width:72px;height:72px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.header-text{text-align:left}
+@media(max-width:640px){.header-text{text-align:center}}
+.motto-badge{display:inline-block;background:rgba(234,179,8,.2);border:1px solid #eab308;color:#fde047;font-weight:600;padding:2px 12px;border-radius:20px;font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:5px}
+header h1{font-family:'Cinzel','Poppins',serif;font-size:1.65rem;font-weight:800;letter-spacing:.6px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.25)}
+header p{font-size:.88rem;color:#a7f3d0;margin-top:3px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 16px;text-align:center}
+.circle-wrapper{position:relative;width:336px;height:336px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.outer-green-ring{position:absolute;inset:0;border-radius:50%;border:5px dashed #059669;animation:spinSlow 28s linear infinite;pointer-events:none;z-index:1}
+@keyframes spinSlow{100%{transform:rotate(360deg)}}
+.red-progress-svg{position:absolute;width:308px;height:308px;transform:rotate(-90deg);pointer-events:none;z-index:2;filter:drop-shadow(0 2px 6px rgba(220,38,38,.28))}
+.progress-track{fill:none;stroke:rgba(255,255,255,.75);stroke-width:15}
+.progress-arc{fill:none;stroke:#dc2626;stroke-width:15;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.bup-circle-btn{position:relative;z-index:5;width:262px;height:262px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#10b981 0%,#064e3b 65%,#022c22 100%);color:#fff;border:6px solid #eab308;box-shadow:0 16px 38px rgba(2,44,34,.4),inset 0 0 24px rgba(255,255,255,.18);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;transition:transform .25s ease,box-shadow .25s ease;user-select:none;-webkit-tap-highlight-color:transparent;font-family:inherit}
+.bup-circle-btn:hover{transform:scale(1.04);box-shadow:0 22px 48px rgba(2,44,34,.5),0 0 25px rgba(234,179,8,.35)}
+.bup-circle-btn:active{transform:scale(.96)}
+.btn-monogram{width:58px;height:58px;margin-bottom:6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.bup-circle-btn .title{font-size:1.18rem;font-weight:800;line-height:1.25;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.total-badge{background:#fff;color:#dc2626;font-weight:800;font-size:1.12rem;padding:6px 18px;border-radius:999px;border:2.5px solid #dc2626;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.target-status{background:rgba(255,255,255,.92);color:#064e3b;font-size:.95rem;font-weight:700;padding:9px 22px;border-radius:30px;border:1.5px solid #6ee7b7;box-shadow:0 4px 14px rgba(6,78,59,.1)}
+.target-status span{color:#dc2626;font-weight:800}
+.input-panel{background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(6,78,59,.12);width:100%;max-width:640px;margin-top:24px;border:1px solid #a7f3d0;text-align:left}
+.input-panel h3{color:#064e3b;margin-bottom:12px;font-size:1.02rem}
+.input-group{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.input-group input{flex:1 1 160px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:.92rem;font-family:inherit;background:#fff;color:#1e293b}
+.input-group button{padding:9px 16px;background:#064e3b;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-family:inherit}
+.input-group button:hover{background:#047857}
+.form-msg{min-height:1.2em;font-size:.82rem;color:#dc2626;font-weight:600;margin-bottom:4px}
+.item-list{margin-top:6px;border-top:1px solid #e2e8f0;padding-top:8px;max-height:170px;overflow-y:auto}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #f1f5f9;font-size:.9rem}
+.item-row button{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;font-family:inherit}
+.empty{color:#64748b;font-size:.88rem;padding:6px 4px}
+.excel-modal-overlay{position:fixed;inset:0;background:rgba(2,44,34,.8);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:15px;z-index:1000;overflow-y:auto}
+.excel-modal-overlay.active{display:flex}
+.excel-window{background:#fff;width:100%;max-width:800px;border-radius:10px;box-shadow:0 25px 55px rgba(0,0,0,.5);overflow:hidden;border:2px solid #107c41;animation:slideUp .25s ease;color:#1e293b}
+@keyframes slideUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.excel-ribbon{background:linear-gradient(90deg,#0b5e30 0%,#107c41 100%);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.excel-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem}
+.excel-icon{background:#fff;color:#107c41;font-weight:800;padding:2px 8px;border-radius:4px;font-size:.85rem}
+.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:none;padding:7px 14px;border-radius:5px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-download{background:#eab308;color:#022c22}
+.btn-close{background:#dc2626;color:#fff}
+.dl-msg{background:#fef9c3;color:#713f12;font-size:.82rem;padding:6px 14px;display:none}
+.formula-bar{background:#f3f4f6;border-bottom:1px solid #d1d5db;padding:7px 14px;display:flex;align-items:center;gap:10px;font-size:.85rem;color:#374151}
+.cell-ref{background:#fff;border:1px solid #cbd5e1;padding:2px 10px;font-weight:700;border-radius:3px;min-width:52px;text-align:center}
+.fx-label{font-style:italic;font-weight:700;color:#107c41}
+.formula-input{background:#fff;border:1px solid #cbd5e1;padding:2px 10px;flex:1;border-radius:3px;font-family:monospace;color:#111827}
+.excel-grid-container{overflow-x:auto}
+.excel-banner{background:#ecfdf5;padding:14px 18px;border-bottom:1px solid #a7f3d0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.excel-banner-left{display:flex;align-items:center;gap:12px}
+.excel-banner h2{color:#064e3b;font-size:1.05rem;font-weight:700}
+.excel-banner p{font-size:.8rem;color:#047857}
+.date-tag{font-size:.85rem;color:#064e3b;font-weight:600;background:#fff;padding:4px 12px;border-radius:20px;border:1px solid #a7f3d0}
+table.excel-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.excel-table th.col-header{background:#e5e7eb;color:#374151;font-weight:700;text-align:center;border:1px solid #cbd5e1;padding:6px;font-size:.82rem}
+.excel-table td.row-num{background:#e5e7eb;color:#374151;font-weight:700;text-align:center;border:1px solid #cbd5e1;width:42px;font-size:.82rem}
+.excel-table td{border:1px solid #cbd5e1;padding:11px 14px;color:#1e293b}
+.excel-table tr.table-title-row td{background:#107c41;color:#fff;font-weight:700}
+.excel-table tr:nth-child(even):not(.table-title-row):not(.total-row){background:#f9fafb}
+.amount-cell{text-align:right;font-weight:600}
+.total-row td:not(.row-num){background:#fef9c3;font-weight:800;color:#dc2626;font-size:1.05rem;border-top:2px solid #107c41;border-bottom:2px solid #107c41}
+.excel-sheet-tabs{background:#f3f4f6;border-top:1px solid #d1d5db;padding:6px 14px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:#374151;gap:8px;flex-wrap:wrap}
+.sheet-tab{background:#fff;color:#107c41;font-weight:700;padding:4px 14px;border-bottom:3px solid #107c41;border-radius:3px 3px 0 0}
+footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight:500;background:rgba(255,255,255,.55);border-top:1px solid rgba(16,185,129,.2)}
+@media(max-width:380px){.circle-wrapper{transform:scale(.9)}}
+@media print{
+body *{visibility:hidden}
+.excel-window,.excel-window *{visibility:visible}
+.excel-modal-overlay{position:absolute;left:0;top:0;background:#fff;padding:0}
+.excel-window{box-shadow:none;border:1px solid #000;max-width:100%}
+.excel-ribbon,.formula-bar,.excel-sheet-tabs{display:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient>
+<linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/></linearGradient>
+<symbol id="bup-monogram" viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="56" fill="url(#emeraldGrad)" stroke="url(#goldGrad)" stroke-width="4"/>
+<circle cx="60" cy="60" r="49" fill="none" stroke="#fde047" stroke-width="1" stroke-dasharray="3 2"/>
+<path d="M24,78 C16,64 18,44 30,30" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M96,78 C104,64 102,44 90,30" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M35,32 L85,32 L85,64 C85,82 60,94 60,94 C60,94 35,82 35,64 Z" fill="#064e3b" stroke="url(#goldGrad)" stroke-width="3"/>
+<path d="M60,15 C64,21 63,26 60,29 C57,26 56,21 60,15 Z" fill="#ef4444" stroke="#fde047" stroke-width="1"/>
+<rect x="58" y="28" width="4" height="6" fill="url(#goldGrad)"/>
+<path d="M43,52 Q51,49 60,53 Q69,49 77,52 L77,67 Q69,64 60,68 Q51,64 43,67 Z" fill="#fff" stroke="#eab308" stroke-width="1.2"/>
+<line x1="60" y1="53" x2="60" y2="68" stroke="#064e3b" stroke-width="1.5"/>
+<text x="60" y="46" text-anchor="middle" fill="#fde047" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="13" letter-spacing="1.5">BUP</text>
+<path d="M26,88 Q60,98 94,88 L90,99 Q60,108 30,99 Z" fill="url(#goldGrad)" stroke="#022c22" stroke-width="1"/>
+<text x="60" y="97" text-anchor="middle" fill="#022c22" font-family="Poppins, sans-serif" font-weight="800" font-size="7.5" letter-spacing=".8">EXCELLENCE</text>
+</symbol>
+</defs>
+</svg>
+
+<header>
+<div class="header-container">
+<svg class="header-monogram" aria-label="BUP Monogram"><use href="#bup-monogram"></use></svg>
+<div class="header-text">
+<div class="motto-badge">Excellence Through Knowledge</div>
+<h1>Bangladesh University of Professionals (BUP)</h1>
+<p>Mirpur Cantonment, Dhaka-1216 | Extra Income &amp; Allowance Statement</p>
+</div>
+</div>
+</header>
+
+<main>
+<div class="circle-wrapper">
+<div class="outer-green-ring"></div>
+<svg class="red-progress-svg" viewBox="0 0 308 308" aria-hidden="true">
+<circle class="progress-track" cx="154" cy="154" r="142"></circle>
+<circle class="progress-arc" id="redProgressArc" cx="154" cy="154" r="142"></circle>
+</svg>
+<button type="button" class="bup-circle-btn" id="openBtn">
+<svg class="btn-monogram" aria-hidden="true"><use href="#bup-monogram"></use></svg>
+<span class="title">BUP EXTRA INCOME</span>
+<span class="total-badge" id="circleTotalAmount">Total: 0 ৳</span>
+</button>
+</div>
+
+<div class="target-status" id="targetStatusText"></div>
+
+<div class="input-panel">
+<h3>Update Extra Income Data</h3>
+<div class="input-group">
+<input type="text" id="newDescription" placeholder="Description (e.g., Exam Duty)">
+<input type="number" id="newAmount" placeholder="Amount (৳)" inputmode="decimal">
+<button type="button" id="addBtn">Add Entry</button>
+</div>
+<div class="form-msg" id="formMsg" role="alert"></div>
+<div class="item-list" id="itemList"></div>
+</div>
+</main>
+
+<div class="excel-modal-overlay" id="excelModal">
+<div class="excel-window">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">X</span><span>BUP_Extra_Income_Statement.csv</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-print" id="printBtn" style="display:none;background:#fff;color:#107c41">🖨️ Print</button>
+<button type="button" class="btn btn-download" id="dlBtn">⬇️ Download Excel (CSV)</button>
+<button type="button" class="btn btn-close" id="closeBtn">✕ Close</button>
+</div>
+</div>
+<div class="dl-msg" id="dlMsg"></div>
+<div class="formula-bar">
+<span class="cell-ref" id="activeCellRef">C2</span>
+<span class="fx-label">fx</span>
+<div class="formula-input" id="formulaDisplay"></div>
+</div>
+<div class="excel-banner">
+<div class="excel-banner-left">
+<svg width="46" height="46" aria-hidden="true"><use href="#bup-monogram"></use></svg>
+<div>
+<h2>Bangladesh University of Professionals (BUP)</h2>
+<p>Extra Income &amp; Financial Allowance Sheet</p>
+</div>
+</div>
+<span class="date-tag">Date: <strong id="currentDate"></strong></span>
+</div>
+<div class="excel-grid-container">
+<table class="excel-table">
+<thead><tr>
+<th class="col-header" style="width:42px"></th>
+<th class="col-header" style="width:12%">A</th>
+<th class="col-header">B</th>
+<th class="col-header" style="width:30%">C</th>
+</tr></thead>
+<tbody id="excelTableBody"></tbody>
+</table>
+</div>
+<div class="excel-sheet-tabs">
+<span class="sheet-tab">Sheet1: BUP Extra Income</span>
+<span>Target: 10,00,000 ৳ | Ready</span>
+</div>
+</div>
+</div>
+
+<footer>&copy; 2026 Bangladesh University of Professionals (BUP). All Rights Reserved.</footer>
+
+<script>
+const TARGET_AMOUNT = 1000000;
+const STORAGE_KEY = 'BUP_EXTRA_INCOME_DB';
+const DEFAULTS = [{ name: "Bonus", amount: 1000 }, { name: "TA / DA", amount: 2000 }];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULTS.map(d => ({ ...d }));
+}
+let DATA = loadData();
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); } catch (e) {}
+}
+
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('en-IN');
+const total = () => DATA.reduce((s, i) => s + i.amount, 0);
+
+$("currentDate").textContent = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+
+function updateAllUI() {
+  saveData();
+  const t = total();
+  $("circleTotalAmount").textContent = "Total: " + fmt(t) + " ৳";
+
+  const circumference = 2 * Math.PI * 142;
+  const pct = Math.min((t / TARGET_AMOUNT) * 100, 100);
+  const arc = $("redProgressArc");
+  arc.style.strokeDasharray = circumference + " " + circumference;
+  arc.style.strokeDashoffset = t <= 0 ? circumference : circumference - (pct / 100) * circumference;
+  arc.style.opacity = t <= 0 ? "0" : "1";
+
+  const status = $("targetStatusText");
+  status.textContent = "Target (10,00,000 ৳): ";
+  const sp = document.createElement("span");
+  sp.textContent = fmt(t) + " ৳ (" + parseFloat(pct.toFixed(2)) + "%)";
+  status.appendChild(sp);
+
+  renderList();
+  if ($("excelModal").classList.contains("active")) renderExcelTable();
+}
+
+function renderList() {
+  const box = $("itemList");
+  box.textContent = "";
+  if (!DATA.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "No entries yet.";
+    box.appendChild(e);
+    return;
+  }
+  DATA.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    const span = document.createElement("span");
+    const strong = document.createElement("strong");
+    strong.textContent = item.name + ":";
+    span.appendChild(strong);
+    span.appendChild(document.createTextNode(" " + fmt(item.amount) + " ৳"));
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Remove";
+    btn.addEventListener("click", () => { DATA.splice(i, 1); updateAllUI(); });
+    row.append(span, btn);
+    box.appendChild(row);
+  });
+}
+
+function addNewEntry() {
+  const d = $("newDescription"), a = $("newAmount");
+  const name = d.value.trim();
+  const amount = parseFloat(a.value);
+  if (!name || isNaN(amount) || amount <= 0) {
+    $("formMsg").textContent = "Please enter a valid description and amount.";
+    return;
+  }
+  $("formMsg").textContent = "";
+  DATA.push({ name, amount });
+  d.value = "";
+  a.value = "";
+  updateAllUI();
+}
+
+function cell(tag, text, cls, style) {
+  const c = document.createElement(tag);
+  c.textContent = text;
+  if (cls) c.className = cls;
+  if (style) c.style.cssText = style;
+  return c;
+}
+
+function renderExcelTable() {
+  const tbody = $("excelTableBody");
+  tbody.textContent = "";
+  let sum = 0;
+
+  const h = document.createElement("tr");
+  h.className = "table-title-row";
+  h.append(cell("td", "1", "row-num"), cell("td", "SL", "", "text-align:center"), cell("td", "Description"), cell("td", "Amount (BDT)", "", "text-align:right"));
+  tbody.appendChild(h);
+
+  DATA.forEach((item, i) => {
+    sum += item.amount;
+    const r = document.createElement("tr");
+    r.append(cell("td", String(i + 2), "row-num"), cell("td", String(i + 1), "", "text-align:center"), cell("td", item.name), cell("td", fmt(item.amount) + " ৳", "amount-cell"));
+    tbody.appendChild(r);
+  });
+
+  const last = DATA.length + 1;
+  const totalRowNo = last + 1;
+  const tr = document.createElement("tr");
+  tr.className = "total-row";
+  const lbl = cell("td", "Total Extra Income:", "", "text-align:right");
+  lbl.colSpan = 2;
+  tr.append(cell("td", String(totalRowNo), "row-num"), lbl, cell("td", fmt(sum) + " ৳", "amount-cell"));
+  tbody.appendChild(tr);
+
+  $("activeCellRef").textContent = "C" + totalRowNo;
+  $("formulaDisplay").textContent = DATA.length ? "=SUM(C2:C" + last + ")" : "=0";
+}
+
+function csvEscape(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+
+async function downloadExcelFile() {
+  const msg = $("dlMsg");
+  msg.style.display = "none";
+  let sum = 0;
+  const lines = [["SL", "Description", "Amount (BDT)"].map(csvEscape).join(",")];
+  DATA.forEach((item, i) => {
+    sum += item.amount;
+    lines.push([i + 1, csvEscape(item.name), item.amount].join(","));
+  });
+  lines.push(["", csvEscape("Total Extra Income (BDT)"), sum].join(","));
+  const csv = "\uFEFF" + lines.join("\r\n");
+
+  try {
+    if (typeof claude !== "undefined" && claude.use) {
+      const dl = await claude.use("downloads");
+      if (!dl) throw { code: "unavailable" };
+      await dl.save({ filename: "BUP_Extra_Income_Statement.csv", data: csv });
+    } else {
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "BUP_Extra_Income_Statement.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  } catch (e) {
+    if (e && e.code === "declined") return;
+    msg.textContent = "Download isn't available here.";
+    msg.style.display = "block";
+  }
+}
+
+function openExcelModal() { renderExcelTable(); $("dlMsg").style.display = "none"; $("excelModal").classList.add("active"); }
+function closeExcelModal() { $("excelModal").classList.remove("active"); }
+
+$("openBtn").addEventListener("click", openExcelModal);
+$("closeBtn").addEventListener("click", closeExcelModal);
+$("dlBtn").addEventListener("click", downloadExcelFile);
+$("addBtn").addEventListener("click", addNewEntry);
+$("newAmount").addEventListener("keydown", e => { if (e.key === "Enter") addNewEntry(); });
+$("excelModal").addEventListener("click", e => { if (e.target === $("excelModal")) closeExcelModal(); });
+
+if (typeof claude === "undefined") {
+  const p = $("printBtn");
+  p.style.display = "";
+  p.addEventListener("click", () => window.print());
+}
+updateAllUI();
+</script>
+</body>
+</html>

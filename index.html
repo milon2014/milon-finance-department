@@ -78,6 +78,17 @@ table.excel-table{width:100%;border-collapse:collapse;font-size:.95rem}
 .excel-sheet-tabs{background:#f3f4f6;border-top:1px solid #d1d5db;padding:6px 14px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:#374151;gap:8px;flex-wrap:wrap}
 .sheet-tab{background:#fff;color:#107c41;font-weight:700;padding:4px 14px;border-bottom:3px solid #107c41;border-radius:3px 3px 0 0}
 footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight:500;background:rgba(255,255,255,.55);border-top:1px solid rgba(16,185,129,.2)}
+@media(max-width:640px){header h1{font-size:1.05rem;letter-spacing:.2px}.header-monogram{width:56px;height:56px}header{padding:14px 12px}main{justify-content:flex-start;padding:18px 12px}}
+#loginBox{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border:1px solid #a7f3d0;border-radius:14px;box-shadow:0 10px 30px rgba(6,78,59,.2);padding:26px 22px;width:100%;max-width:340px;text-align:center;color:#1e293b}
+.login-card svg{width:68px;height:68px;margin-bottom:8px}
+.login-card h2{color:#064e3b;font-size:1.1rem;margin-bottom:4px}
+.login-card p{color:#047857;font-size:.82rem;margin-bottom:14px}
+.login-card input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;font-family:inherit;margin-bottom:10px;background:#fff;color:#1e293b}
+.login-card button{width:100%;padding:11px;background:#064e3b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
+.login-card .err{min-height:1.2em;color:#dc2626;font-size:.82rem;font-weight:600;margin-top:8px}
+.sync-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:#047857;margin-bottom:8px}
+.sync-row button{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;padding:3px 10px;font-size:.78rem;cursor:pointer;font-family:inherit}
 @media(max-width:380px){.circle-wrapper{transform:scale(.9)}}
 @media print{
 body *{visibility:hidden}
@@ -110,6 +121,17 @@ body *{visibility:hidden}
 </defs>
 </svg>
 
+<div id="loginBox">
+<div class="login-card">
+<svg aria-hidden="true"><use href="#bup-monogram"></use></svg>
+<h2>BUP Extra Income</h2>
+<p>Password diye login korun</p>
+<input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+<button type="button" id="loginBtn">Login</button>
+<div class="err" id="loginMsg" role="alert"></div>
+</div>
+</div>
+
 <header>
 <div class="header-container">
 <svg class="header-monogram" aria-label="BUP Monogram"><use href="#bup-monogram"></use></svg>
@@ -139,6 +161,7 @@ body *{visibility:hidden}
 
 <div class="input-panel">
 <h3>Update Extra Income Data</h3>
+<div class="sync-row"><span id="syncMsg"></span><button type="button" id="logoutBtn">Logout</button></div>
 <div class="input-group">
 <input type="text" id="newDescription" placeholder="Description (e.g., Exam Duty)">
 <input type="number" id="newAmount" placeholder="Amount (৳)" inputmode="decimal">
@@ -195,6 +218,9 @@ body *{visibility:hidden}
 
 <footer>&copy; 2026 Bangladesh University of Professionals (BUP). All Rights Reserved.</footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const TARGET_AMOUNT = 1000000;
 const STORAGE_KEY = 'BUP_EXTRA_INCOME_DB';
@@ -210,11 +236,9 @@ function loadData() {
   } catch (e) {}
   return DEFAULTS.map(d => ({ ...d }));
 }
-let DATA = loadData();
+let DATA = [];
 
-function saveData() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); } catch (e) {}
-}
+function saveData() {}
 
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('en-IN');
@@ -223,7 +247,6 @@ const total = () => DATA.reduce((s, i) => s + i.amount, 0);
 $("currentDate").textContent = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 
 function updateAllUI() {
-  saveData();
   const t = total();
   $("circleTotalAmount").textContent = "Total: " + fmt(t) + " ৳";
 
@@ -265,7 +288,7 @@ function renderList() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Remove";
-    btn.addEventListener("click", () => { DATA.splice(i, 1); updateAllUI(); });
+    btn.addEventListener("click", () => { DATA.splice(i, 1); updateAllUI(); persist(); });
     row.append(span, btn);
     box.appendChild(row);
   });
@@ -280,10 +303,12 @@ function addNewEntry() {
     return;
   }
   $("formMsg").textContent = "";
+  if (!loaded) { $("formMsg").textContent = "Data load hoyni, page refresh korun."; return; }
   DATA.push({ name, amount });
   d.value = "";
   a.value = "";
   updateAllUI();
+  persist();
 }
 
 function cell(tag, text, cls, style) {
@@ -376,6 +401,80 @@ if (typeof claude === "undefined") {
   p.addEventListener("click", () => window.print());
 }
 updateAllUI();
+
+// ===== Online storage (Firebase) =====
+// Firebase console theke paowa config ekhane boshan
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCG7l9GHea9DIVUb8XNpoQ5EB6zY7lVPQU",
+  authDomain: "bup-income.firebaseapp.com",
+  projectId: "bup-income",
+  appId: "1:1072103062048:web:eab10b980a2f548d811a45"
+};
+const LOGIN_EMAIL = "bup@income.app";
+
+let auth = null, db = null, loaded = false;
+const setMsg = t => { $("loginMsg").textContent = t; };
+const setSync = t => { $("syncMsg").textContent = t; };
+
+async function persist() {
+  if (!db || !loaded) return;
+  setSync("Saving...");
+  try {
+    await db.collection("income").doc("data").set({ items: DATA, updated: Date.now() });
+    setSync("Saved online ✓");
+  } catch (e) { setSync("Save failed. Internet check korun."); }
+}
+
+async function loadCloud() {
+  loaded = false;
+  setSync("Loading...");
+  try {
+    const snap = await db.collection("income").doc("data").get();
+    if (snap.exists) {
+      const items = snap.data().items || [];
+      DATA = items.filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
+    } else {
+      DATA = loadData();
+    }
+    loaded = true;
+    if (!snap.exists) await persist();
+    setSync("Online ✓");
+  } catch (e) {
+    setSync("Data load hoyni. Refresh korun.");
+  }
+  updateAllUI();
+}
+
+if (typeof firebase === "undefined") {
+  setMsg("Internet lagbe.");
+} else if (FIREBASE_CONFIG.apiKey.indexOf("PASTE") === 0) {
+  setMsg("Firebase setup baki ache.");
+} else {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  auth.onAuthStateChanged(u => {
+    if (u) { $("loginBox").style.display = "none"; loadCloud(); }
+    else { $("loginBox").style.display = "flex"; loaded = false; DATA = []; updateAllUI(); }
+  });
+}
+
+async function doLogin() {
+  const pw = $("loginPass").value;
+  if (!auth) return;
+  if (!pw) { setMsg("Password din."); return; }
+  setMsg("Checking...");
+  try {
+    await auth.signInWithEmailAndPassword(LOGIN_EMAIL, pw);
+    $("loginPass").value = "";
+    setMsg("");
+  } catch (e) {
+    setMsg(e && e.code === "auth/network-request-failed" ? "Internet check korun." : "Password thik noy.");
+  }
+}
+$("loginBtn").addEventListener("click", doLogin);
+$("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+$("logoutBtn").addEventListener("click", () => { if (auth) auth.signOut(); });
 </script>
 </body>
 </html>

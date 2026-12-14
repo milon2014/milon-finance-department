@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Milon Finance Department</title>
-<meta name="claude:search" content="An income tracker for Milon Finance Department. A big green circle shows the running total with a red progress ring toward a 10,00,000 taka target. Tap it to open an Excel-style statement, add or remove entries, and download a CSV. Looks like a green and gold university dashboard.">
+<meta name="claude:search" content="An income tracker for Milon Finance Department. A big green circle shows the running total with a red progress ring toward a 10,00,000 taka target. Tap it to open an Excel-style statement, add or remove entries, and download a CSV. The login screen shows a sliding wallpaper banner stored online. Looks like a green and gold university dashboard.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -16,8 +16,8 @@ header{background:linear-gradient(135deg,#022c22 0%,#064e3b 50%,#047857 100%);co
 .header-monogram{width:72px;height:72px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 .header-text{text-align:left}
 @media(max-width:640px){.header-text{text-align:center}}
-.motto-badge{display:inline-block;background:rgba(234,179,8,.2);border:1px solid #eab308;color:#fde047;font-weight:600;padding:2px 12px;border-radius:20px;font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:5px}
-.save-line{color:#fde047;font-weight:700;font-size:.85rem;letter-spacing:2px;margin-bottom:6px}
+.motto-badge{display:inline-block;background:rgba(234,179,8,.2);border:2px solid #eab308;color:#fde047;font-weight:800;padding:5px 20px;border-radius:30px;font-size:1.3rem;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:6px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.save-line{color:#fde047;font-weight:700;font-size:1rem;letter-spacing:2px;margin-bottom:6px}
 header h1{font-family:'Cinzel','Poppins',serif;font-size:1.65rem;font-weight:800;letter-spacing:.6px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.25)}
 header p{font-size:.88rem;color:#a7f3d0;margin-top:3px}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 16px;text-align:center}
@@ -57,6 +57,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .btn{border:none;padding:7px 14px;border-radius:5px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit}
 .btn-download{background:#eab308;color:#022c22}
 .btn-close{background:#dc2626;color:#fff}
+.btn-wp{background:#fff;color:#107c41}
 .dl-msg{background:#fef9c3;color:#713f12;font-size:.82rem;padding:6px 14px;display:none}
 .formula-bar{background:#f3f4f6;border-bottom:1px solid #d1d5db;padding:7px 14px;display:flex;align-items:center;gap:10px;font-size:.85rem;color:#374151}
 .cell-ref{background:#fff;border:1px solid #cbd5e1;padding:2px 10px;font-weight:700;border-radius:3px;min-width:52px;text-align:center}
@@ -79,17 +80,36 @@ table.excel-table{width:100%;border-collapse:collapse;font-size:.95rem}
 .excel-sheet-tabs{background:#f3f4f6;border-top:1px solid #d1d5db;padding:6px 14px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:#374151;gap:8px;flex-wrap:wrap}
 .sheet-tab{background:#fff;color:#107c41;font-weight:700;padding:4px 14px;border-bottom:3px solid #107c41;border-radius:3px 3px 0 0}
 footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight:500;background:rgba(255,255,255,.55);border-top:1px solid rgba(16,185,129,.2)}
-@media(max-width:640px){header h1{font-size:1.05rem;letter-spacing:.2px}.header-monogram{width:56px;height:56px}header{padding:14px 12px}main{justify-content:flex-start;padding:18px 12px}}
-#loginBox{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{background:#fff;border:1px solid #a7f3d0;border-radius:14px;box-shadow:0 10px 30px rgba(6,78,59,.2);padding:26px 22px;width:100%;max-width:340px;text-align:center;color:#1e293b}
+@media(max-width:640px){header h1{font-size:1.05rem;letter-spacing:.2px}.header-monogram{width:56px;height:56px}header{padding:14px 12px}main{justify-content:flex-start;padding:18px 12px}.motto-badge{font-size:1.2rem;padding:4px 16px;letter-spacing:1.8px}}
+
+/* ===== Login screen ===== */
+#loginBox{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;overflow-y:auto;padding:20px}
+.login-wrap{margin:auto;width:100%;max-width:340px}
+.login-card{background:#fff;border:1px solid #a7f3d0;border-radius:14px;box-shadow:0 10px 30px rgba(6,78,59,.2);padding:26px 22px;width:100%;text-align:center;color:#1e293b}
 .login-card svg{width:68px;height:68px;margin-bottom:8px}
 .login-card h2{color:#064e3b;font-size:1.1rem;margin-bottom:4px}
 .login-card p{color:#047857;font-size:.82rem;margin-bottom:14px}
 .login-card input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;font-family:inherit;margin-bottom:10px;background:#fff;color:#1e293b}
 .login-card button{width:100%;padding:11px;background:#064e3b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
 .login-card .err{min-height:1.2em;color:#dc2626;font-size:.82rem;font-weight:600;margin-top:8px}
-.sync-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:#047857;margin-bottom:8px}
+
+/* ===== Wallpaper slider (login screen) ===== */
+.wp-banner{display:none;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;border:3px solid #eab308;box-shadow:0 10px 26px rgba(6,78,59,.3);margin-bottom:14px;background:#022c22}
+.wp-track{display:flex;height:100%;will-change:transform}
+.wp-slide{flex:0 0 100%;height:100%}
+.wp-slide img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== Wallpaper manager ===== */
+.wp-body{padding:14px 16px;max-height:60vh;overflow-y:auto}
+.wp-hint{font-size:.82rem;color:#047857;margin-bottom:10px}
+.wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.wp-item{border:2px solid #a7f3d0;border-radius:8px;overflow:hidden;background:#f1f5f9}
+.wp-item img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.wp-item button{width:100%;background:#fef2f2;color:#dc2626;border:none;border-top:1px solid #fecaca;padding:6px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
+
+.sync-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:#047857;margin-bottom:8px;flex-wrap:wrap}
 .sync-row button{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;padding:3px 10px;font-size:.78rem;cursor:pointer;font-family:inherit}
+.sync-btns{display:flex;gap:6px}
 @media(max-width:380px){.circle-wrapper{transform:scale(.9)}}
 @media print{
 body *{visibility:hidden}
@@ -123,6 +143,8 @@ body *{visibility:hidden}
 </svg>
 
 <div id="loginBox">
+<div class="login-wrap">
+<div class="wp-banner" id="wpBanner"><div class="wp-track" id="wpTrack"></div></div>
 <div class="login-card">
 <svg aria-hidden="true"><use href="#bup-monogram"></use></svg>
 <h2>Milon Finance Department</h2>
@@ -130,6 +152,7 @@ body *{visibility:hidden}
 <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
 <button type="button" id="loginBtn">Login</button>
 <div class="err" id="loginMsg" role="alert"></div>
+</div>
 </div>
 </div>
 
@@ -163,7 +186,13 @@ body *{visibility:hidden}
 
 <div class="input-panel">
 <h3>Update Extra Income Data</h3>
-<div class="sync-row"><span id="syncMsg"></span><button type="button" id="logoutBtn">Logout</button></div>
+<div class="sync-row">
+<span id="syncMsg"></span>
+<div class="sync-btns">
+<button type="button" id="wpOpenBtn2">🖼️ Wallpaper</button>
+<button type="button" id="logoutBtn">Logout</button>
+</div>
+</div>
 <div class="input-group">
 <input type="text" id="newDescription" placeholder="Description (e.g., Exam Duty)">
 <input type="number" id="newAmount" placeholder="Amount (৳)" inputmode="decimal">
@@ -181,6 +210,7 @@ body *{visibility:hidden}
 <div class="toolbar-actions">
 <button type="button" class="btn btn-print" id="printBtn" style="display:none;background:#fff;color:#107c41">🖨️ Print</button>
 <button type="button" class="btn btn-download" id="dlBtn">⬇️ Download Excel (CSV)</button>
+<button type="button" class="btn btn-wp" id="wpOpenBtn1">🖼️ Add Wallpaper</button>
 <button type="button" class="btn btn-close" id="closeBtn">✕ Close</button>
 </div>
 </div>
@@ -215,6 +245,24 @@ body *{visibility:hidden}
 <span class="sheet-tab">Sheet1: Milon Finance Dept</span>
 <span>Target: 10,00,000 ৳ | Ready</span>
 </div>
+</div>
+</div>
+
+<div class="excel-modal-overlay" id="wpModal">
+<div class="excel-window" style="max-width:520px">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">🖼️</span><span>Login Wallpapers</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-download" id="wpPickBtn">➕ Choose Photos</button>
+<button type="button" class="btn btn-close" id="wpCloseBtn">✕ Close</button>
+</div>
+</div>
+<div class="dl-msg" id="wpMsg"></div>
+<div class="wp-body">
+<p class="wp-hint">File manager / gallery theke ek sathe onek photo select korun. Photo auto-crop hoye online save hobe, sob device e login screen e slide hobe.</p>
+<div class="wp-grid" id="wpGrid"></div>
+</div>
+<input type="file" id="wpFile" accept="image/*" multiple style="display:none">
 </div>
 </div>
 
@@ -477,6 +525,193 @@ async function doLogin() {
 $("loginBtn").addEventListener("click", doLogin);
 $("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
 $("logoutBtn").addEventListener("click", () => { if (auth) auth.signOut(); });
+
+// ===== Wallpapers (online in Firestore + local cache for fast login screen) =====
+let wpList = [], sliderTimer = null, wpCloudOK = null, wpKey = "";
+const wpOK = typeof indexedDB !== "undefined";
+
+function cacheDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("milon_wp_cache", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("c"); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function cacheGet() {
+  if (!wpOK) return [];
+  try {
+    const d = await cacheDB();
+    return await new Promise((res, rej) => {
+      const q = d.transaction("c", "readonly").objectStore("c").get("list");
+      q.onsuccess = () => res(q.result || []);
+      q.onerror = () => rej(q.error);
+    });
+  } catch (e) { return []; }
+}
+async function cachePut(list) {
+  if (!wpOK) return;
+  try {
+    const d = await cacheDB();
+    await new Promise((res, rej) => {
+      const t = d.transaction("c", "readwrite");
+      t.objectStore("c").put(list, "list");
+      t.oncomplete = res;
+      t.onerror = () => rej(t.error);
+    });
+  } catch (e) {}
+}
+
+// Auto crop: center-crop to 16:9, resize to 1024x576, keep each photo small enough for Firestore
+function cropImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const W = 1024, H = 576, tr = W / H;
+      let sw = img.width, sh = img.height, sx = 0, sy = 0;
+      if (sw / sh > tr) { sw = sh * tr; sx = (img.width - sw) / 2; }
+      else { sh = sw / tr; sy = (img.height - sh) / 2; }
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      let q = 0.75, out = c.toDataURL("image/jpeg", q);
+      while (out.length > 700000 && q > 0.3) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+      res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad image")); };
+    img.src = url;
+  });
+}
+
+// Slider: slides move from right to left
+function buildSlider() {
+  const box = $("wpBanner"), track = $("wpTrack");
+  const key = wpList.map(w => w.id).join("|");
+  if (key === wpKey && track.childNodes.length) return;
+  wpKey = key;
+  track.textContent = "";
+  clearInterval(sliderTimer);
+  if (!wpList.length) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  const srcs = wpList.map(w => w.data);
+  if (srcs.length > 1) srcs.push(srcs[0]);
+  srcs.forEach(src => {
+    const s = document.createElement("div");
+    s.className = "wp-slide";
+    const im = document.createElement("img");
+    im.src = src;
+    im.alt = "";
+    s.appendChild(im);
+    track.appendChild(s);
+  });
+  track.style.transition = "none";
+  track.style.transform = "translateX(0)";
+  if (wpList.length < 2) return;
+  let idx = 0;
+  sliderTimer = setInterval(() => {
+    idx++;
+    track.style.transition = "transform .8s ease";
+    track.style.transform = "translateX(-" + (idx * 100) + "%)";
+    if (idx === wpList.length) {
+      setTimeout(() => {
+        track.style.transition = "none";
+        track.style.transform = "translateX(0)";
+        idx = 0;
+      }, 850);
+    }
+  }, 3000);
+}
+
+function renderWpGrid() {
+  const g = $("wpGrid");
+  g.textContent = "";
+  if (!wpList.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "Kono wallpaper nei. Choose Photos e tap korun.";
+    g.appendChild(e);
+    return;
+  }
+  wpList.forEach(w => {
+    const item = document.createElement("div");
+    item.className = "wp-item";
+    const im = document.createElement("img");
+    im.src = w.data;
+    im.alt = "";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Remove";
+    b.addEventListener("click", async () => {
+      if (!db || !auth || !auth.currentUser) { wpSay("Remove korte login thakte hobe."); return; }
+      wpSay("Removing...");
+      try {
+        await db.collection("wallpapers").doc(w.id).delete();
+        await wpRefresh();
+        wpSay("Remove hoyeche.");
+      } catch (e) { wpSay("Remove kora jayni. Internet / Rules check korun."); }
+    });
+    item.append(im, b);
+    g.appendChild(item);
+  });
+}
+
+async function wpRefresh() {
+  wpList = await cacheGet();
+  buildSlider();
+  renderWpGrid();
+  if (!db) { wpCloudOK = false; return; }
+  try {
+    const snap = await db.collection("wallpapers").orderBy("added").get();
+    wpList = snap.docs.map(d => ({ id: d.id, data: d.data().data })).filter(w => typeof w.data === "string");
+    wpCloudOK = true;
+    await cachePut(wpList);
+    buildSlider();
+    renderWpGrid();
+  } catch (e) {
+    wpCloudOK = false;
+  }
+}
+
+function wpSay(t) {
+  const m = $("wpMsg");
+  m.textContent = t;
+  m.style.display = t ? "block" : "none";
+}
+
+async function openWp() {
+  wpSay("");
+  $("wpModal").classList.add("active");
+  await wpRefresh();
+  if (wpCloudOK === false) wpSay("Online load hoyni. Internet o Firestore Rules check korun.");
+}
+function closeWp() { $("wpModal").classList.remove("active"); }
+
+$("wpOpenBtn1").addEventListener("click", openWp);
+$("wpOpenBtn2").addEventListener("click", openWp);
+$("wpCloseBtn").addEventListener("click", closeWp);
+$("wpModal").addEventListener("click", e => { if (e.target === $("wpModal")) closeWp(); });
+$("wpPickBtn").addEventListener("click", () => $("wpFile").click());
+$("wpFile").addEventListener("change", async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  if (!files.length) return;
+  if (!db || !auth || !auth.currentUser) { wpSay("Online upload er jonno login thakte hobe."); return; }
+  let ok = 0, bad = 0;
+  for (let i = 0; i < files.length; i++) {
+    wpSay("Uploading " + (i + 1) + "/" + files.length + "...");
+    try {
+      const data = await cropImage(files[i]);
+      await db.collection("wallpapers").add({ data, added: Date.now() });
+      ok++;
+    } catch (err) { bad++; }
+  }
+  await wpRefresh();
+  wpSay(ok + " ta wallpaper online upload hoyeche." + (bad ? " " + bad + " ta hoyni (Rules / internet check korun)." : ""));
+});
+
+wpRefresh();
 </script>
 </body>
 </html>

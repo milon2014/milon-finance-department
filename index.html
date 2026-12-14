@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Milon Finance Department</title>
-<meta name="claude:search" content="An income tracker for Milon Finance Department. A big green circle shows the running total with a red progress ring toward a 10,00,000 taka target. Tap it to open an Excel-style statement, add or remove entries, and download a CSV. The login screen shows a sliding wallpaper banner stored online. Looks like a green and gold university dashboard.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -259,7 +258,7 @@ body *{visibility:hidden}
 </div>
 <div class="dl-msg" id="wpMsg"></div>
 <div class="wp-body">
-<p class="wp-hint">File manager / gallery theke ek sathe onek photo select korun. Photo auto-crop hoye online save hobe, sob device e login screen e slide hobe.</p>
+<p class="wp-hint">File manager / gallery theke ek sathe onek photo select korun. Photo te face detect hoye face ta majhkhane rekhe auto-crop hoye online save hobe, sob device e login screen e slide hobe.</p>
 <div class="wp-grid" id="wpGrid"></div>
 </div>
 <input type="file" id="wpFile" accept="image/*" multiple style="display:none">
@@ -453,7 +452,6 @@ if (typeof claude === "undefined") {
 updateAllUI();
 
 // ===== Online storage (Firebase) =====
-// Firebase console theke paowa config ekhane boshan
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCG7l9GHea9DIVUb8XNpoQ5EB6zY7lVPQU",
   authDomain: "bup-income.firebaseapp.com",
@@ -562,16 +560,73 @@ async function cachePut(list) {
   } catch (e) {}
 }
 
-// Auto crop: center-crop to 16:9, resize to 1024x576, keep each photo small enough for Firestore
+// ===== Face detection (browser native, na thakle MediaPipe) =====
+let faceDet = null, faceKind = "", faceFailed = false;
+
+async function getFaceDetector() {
+  if (faceDet) return faceDet;
+  if (faceFailed) return null;
+  if ("FaceDetector" in window) {
+    try {
+      faceDet = new FaceDetector({ fastMode: true, maxDetectedFaces: 10 });
+      faceKind = "native";
+      return faceDet;
+    } catch (e) {}
+  }
+  try {
+    const base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+    const mod = await import(base + "/vision_bundle.mjs");
+    const files = await mod.FilesetResolver.forVisionTasks(base + "/wasm");
+    faceDet = await mod.FaceDetector.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite" },
+      runningMode: "IMAGE",
+      minDetectionConfidence: 0.5
+    });
+    faceKind = "mp";
+    return faceDet;
+  } catch (e) {
+    faceFailed = true;
+    return null;
+  }
+}
+
+async function findFaces(img) {
+  const d = await getFaceDetector();
+  if (!d) return [];
+  try {
+    if (faceKind === "native") {
+      const r = await d.detect(img);
+      return r.map(f => ({ x: f.boundingBox.x, y: f.boundingBox.y, w: f.boundingBox.width, h: f.boundingBox.height }));
+    }
+    const r = d.detect(img);
+    return r.detections.map(f => ({ x: f.boundingBox.originX, y: f.boundingBox.originY, w: f.boundingBox.width, h: f.boundingBox.height }));
+  } catch (e) { return []; }
+}
+
+// Auto crop: face ke middle e rekhe 16:9 crop, 1024x576, Firestore er jonno choto
 function cropImage(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
       const W = 1024, H = 576, tr = W / H;
-      let sw = img.width, sh = img.height, sx = 0, sy = 0;
-      if (sw / sh > tr) { sw = sh * tr; sx = (img.width - sw) / 2; }
-      else { sh = sw / tr; sy = (img.height - sh) / 2; }
+      let sw = img.width, sh = img.height;
+      if (sw / sh > tr) sw = sh * tr; else sh = sw / tr;
+
+      // focus point: default image er center
+      let cx = img.width / 2, cy = img.height / 2;
+      const faces = await findFaces(img);
+      if (faces.length) {
+        const x1 = Math.min(...faces.map(f => f.x));
+        const y1 = Math.min(...faces.map(f => f.y));
+        const x2 = Math.max(...faces.map(f => f.x + f.w));
+        const y2 = Math.max(...faces.map(f => f.y + f.h));
+        cx = (x1 + x2) / 2;
+        cy = (y1 + y2) / 2;
+      }
+      const sx = Math.max(0, Math.min(img.width - sw, cx - sw / 2));
+      const sy = Math.max(0, Math.min(img.height - sh, cy - sh / 2));
+
       const c = document.createElement("canvas");
       c.width = W; c.height = H;
       c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
@@ -700,7 +755,7 @@ $("wpFile").addEventListener("change", async e => {
   if (!db || !auth || !auth.currentUser) { wpSay("Online upload er jonno login thakte hobe."); return; }
   let ok = 0, bad = 0;
   for (let i = 0; i < files.length; i++) {
-    wpSay("Uploading " + (i + 1) + "/" + files.length + "...");
+    wpSay("Detecting face & uploading " + (i + 1) + "/" + files.length + "...");
     try {
       const data = await cropImage(files[i]);
       await db.collection("wallpapers").add({ data, added: Date.now() });

@@ -10,15 +10,28 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Poppins','Hind Siliguri',sans-serif;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);min-height:100vh;display:flex;flex-direction:column;color:#1e293b}
-header{background:linear-gradient(135deg,#022c22 0%,#064e3b 50%,#047857 100%);color:#fff;padding:20px 16px;box-shadow:0 6px 20px rgba(2,44,34,.25);border-bottom:4px solid #eab308}
+header{position:relative;z-index:900;background:linear-gradient(135deg,#022c22 0%,#064e3b 50%,#047857 100%);color:#fff;padding:20px 16px;box-shadow:0 6px 20px rgba(2,44,34,.25);border-bottom:4px solid #eab308}
 .header-container{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:center}
-.header-monogram{width:72px;height:72px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
-.header-text{text-align:left}
-@media(max-width:640px){.header-text{text-align:center}}
+.header-monogram{width:72px;height:72px;flex-shrink:0;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.header-text{text-align:center}
 .motto-badge{display:inline-block;background:rgba(234,179,8,.2);border:2px solid #eab308;color:#fde047;font-weight:800;padding:5px 20px;border-radius:30px;font-size:1.3rem;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:6px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
 .save-line{color:#fde047;font-weight:700;font-size:1rem;letter-spacing:2px;margin-bottom:6px}
 header h1{font-family:'Cinzel','Poppins',serif;font-size:1.65rem;font-weight:800;letter-spacing:.6px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.25)}
 header p{font-size:.88rem;color:#a7f3d0;margin-top:3px}
+
+/* ===== Monogram menu (top-left) ===== */
+.menu-wrap{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:950}
+.menu-btn{position:relative;background:none;border:none;padding:0;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;border-radius:50%;transition:transform .2s ease}
+.menu-btn:active{transform:scale(.92)}
+.menu-dot{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#eab308;color:#022c22;font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #022c22;line-height:1}
+.menu-panel{display:none;position:absolute;left:0;top:calc(100% + 12px);min-width:230px;background:#fff;border:2px solid #eab308;border-radius:12px;box-shadow:0 16px 36px rgba(2,44,34,.45);padding:10px;flex-direction:column;gap:6px;color:#1e293b}
+.menu-panel.open{display:flex}
+.menu-sync{font-size:.76rem;color:#047857;min-height:1.1em;padding:0 4px 4px}
+.menu-item{width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid #a7f3d0;background:#ecfdf5;color:#064e3b;font-weight:600;font-size:.92rem;font-family:inherit;cursor:pointer}
+.menu-item:hover{background:#d1fae5}
+.menu-item.danger{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.menu-item.danger:hover{background:#fee2e2}
+
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 16px;text-align:center}
 .circle-wrapper{position:relative;width:336px;height:336px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
 .outer-green-ring{position:absolute;inset:0;border-radius:50%;border:5px dashed #059669;animation:spinSlow 28s linear infinite;pointer-events:none;z-index:1}
@@ -34,17 +47,20 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .total-badge{background:#fff;color:#dc2626;font-weight:800;font-size:1.12rem;padding:6px 18px;border-radius:999px;border:2.5px solid #dc2626;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .target-status{background:rgba(255,255,255,.92);color:#064e3b;font-size:.95rem;font-weight:700;padding:9px 22px;border-radius:30px;border:1.5px solid #6ee7b7;box-shadow:0 4px 14px rgba(6,78,59,.1)}
 .target-status span{color:#dc2626;font-weight:800}
-.input-panel{background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(6,78,59,.12);width:100%;max-width:640px;margin-top:24px;border:1px solid #a7f3d0;text-align:left}
-.input-panel h3{color:#064e3b;margin-bottom:12px;font-size:1.02rem}
+
+/* ===== Entry modal ===== */
+.entry-body{padding:16px}
+.entry-sync{font-size:.78rem;color:#047857;min-height:1.1em;margin-bottom:8px}
 .input-group{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .input-group input{flex:1 1 160px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:.92rem;font-family:inherit;background:#fff;color:#1e293b}
 .input-group button{padding:9px 16px;background:#064e3b;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-family:inherit}
 .input-group button:hover{background:#047857}
 .form-msg{min-height:1.2em;font-size:.82rem;color:#dc2626;font-weight:600;margin-bottom:4px}
-.item-list{margin-top:6px;border-top:1px solid #e2e8f0;padding-top:8px;max-height:170px;overflow-y:auto}
-.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #f1f5f9;font-size:.9rem}
+.item-list{margin-top:6px;border-top:1px solid #e2e8f0;padding-top:8px;max-height:40vh;overflow-y:auto}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #f1f5f9;font-size:.9rem;text-align:left}
 .item-row button{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;font-family:inherit}
 .empty{color:#64748b;font-size:.88rem;padding:6px 4px}
+
 .excel-modal-overlay{position:fixed;inset:0;background:rgba(2,44,34,.8);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:15px;z-index:1000;overflow-y:auto}
 .excel-modal-overlay.active{display:flex}
 .excel-window{background:#fff;width:100%;max-width:800px;border-radius:10px;box-shadow:0 25px 55px rgba(0,0,0,.5);overflow:hidden;border:2px solid #107c41;animation:slideUp .25s ease;color:#1e293b}
@@ -79,7 +95,7 @@ table.excel-table{width:100%;border-collapse:collapse;font-size:.95rem}
 .excel-sheet-tabs{background:#f3f4f6;border-top:1px solid #d1d5db;padding:6px 14px;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:#374151;gap:8px;flex-wrap:wrap}
 .sheet-tab{background:#fff;color:#107c41;font-weight:700;padding:4px 14px;border-bottom:3px solid #107c41;border-radius:3px 3px 0 0}
 footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight:500;background:rgba(255,255,255,.55);border-top:1px solid rgba(16,185,129,.2)}
-@media(max-width:640px){header h1{font-size:1.05rem;letter-spacing:.2px}.header-monogram{width:56px;height:56px}header{padding:14px 12px}main{justify-content:flex-start;padding:18px 12px}.motto-badge{font-size:1.2rem;padding:4px 16px;letter-spacing:1.8px}}
+@media(max-width:640px){header h1{font-size:1.05rem;letter-spacing:.2px}header{padding:14px 12px}main{justify-content:flex-start;padding:18px 12px}.motto-badge{font-size:1.2rem;padding:4px 16px;letter-spacing:1.8px}.menu-wrap{left:10px;top:10px;transform:none}.header-monogram{width:50px;height:50px}.menu-dot{width:20px;height:20px;font-size:.72rem}}
 
 /* ===== Login screen ===== */
 #loginBox{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;overflow-y:auto;padding:20px}
@@ -106,9 +122,20 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .wp-item img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .wp-item button{width:100%;background:#fef2f2;color:#dc2626;border:none;border-top:1px solid #fecaca;padding:6px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
 
-.sync-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:#047857;margin-bottom:8px;flex-wrap:wrap}
-.sync-row button{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:5px;padding:3px 10px;font-size:.78rem;cursor:pointer;font-family:inherit}
-.sync-btns{display:flex;gap:6px}
+/* ===== Income chart (stock / monthly) ===== */
+#loginChart{margin-bottom:14px}
+#mainChart{width:100%;max-width:640px;margin-top:24px}
+.chart-card{background:linear-gradient(180deg,#0b1220 0%,#111c33 100%);border:2px solid #eab308;border-radius:14px;padding:10px 10px 6px;color:#e2e8f0;box-shadow:0 10px 26px rgba(6,78,59,.3);text-align:left}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chart-title{font-weight:700;font-size:.85rem;color:#fde047}
+.chart-tabs{display:flex;gap:6px}
+.chart-tab{background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
+.chart-tab.on{background:#22c55e;color:#052e16;border-color:#22c55e}
+.chart-sum{font-size:.78rem;margin-bottom:4px;color:#94a3b8}
+.chart-sum b{color:#fff;font-size:1rem;margin-right:4px}
+.chart-up{color:#22c55e;font-weight:700}
+.chart-empty{padding:30px 10px;text-align:center;color:#94a3b8;font-size:.85rem}
+
 @media(max-width:380px){.circle-wrapper{transform:scale(.9)}}
 @media print{
 body *{visibility:hidden}
@@ -144,6 +171,7 @@ body *{visibility:hidden}
 <div id="loginBox">
 <div class="login-wrap">
 <div class="wp-banner" id="wpBanner"><div class="wp-track" id="wpTrack"></div></div>
+<div id="loginChart"></div>
 <div class="login-card">
 <svg aria-hidden="true"><use href="#bup-monogram"></use></svg>
 <h2>Milon Finance Department</h2>
@@ -156,8 +184,21 @@ body *{visibility:hidden}
 </div>
 
 <header>
+<div class="menu-wrap" id="menuWrap">
+<button type="button" class="menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+<svg class="header-monogram" aria-hidden="true"><use href="#bup-monogram"></use></svg>
+<span class="menu-dot" aria-hidden="true">☰</span>
+</button>
+<div class="menu-panel" id="menuPanel">
+<div class="menu-sync" id="syncMsg"></div>
+<button type="button" class="menu-item" id="menuEntry">✏️ Entry Add / Remove</button>
+<button type="button" class="menu-item" id="menuStatement">📋 Statement (Excel)</button>
+<button type="button" class="menu-item" id="menuCsv">⬇️ Download CSV</button>
+<button type="button" class="menu-item" id="wpOpenBtn2">🖼️ Wallpaper</button>
+<button type="button" class="menu-item danger" id="logoutBtn">🚪 Logout</button>
+</div>
+</div>
 <div class="header-container">
-<svg class="header-monogram" aria-label="Logo"><use href="#bup-monogram"></use></svg>
 <div class="header-text">
 <div class="motto-badge">MONEY IS POWER</div>
 <div class="save-line">(SAVE MONEY)</div>
@@ -183,15 +224,19 @@ body *{visibility:hidden}
 
 <div class="target-status" id="targetStatusText"></div>
 
-<div class="input-panel">
-<h3>Update Extra Income Data</h3>
-<div class="sync-row">
-<span id="syncMsg"></span>
-<div class="sync-btns">
-<button type="button" id="wpOpenBtn2">🖼️ Wallpaper</button>
-<button type="button" id="logoutBtn">Logout</button>
+<div id="mainChart"></div>
+</main>
+
+<div class="excel-modal-overlay" id="entryModal">
+<div class="excel-window" style="max-width:560px">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">✏️</span><span>Update Extra Income Data</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-close" id="entryCloseBtn">✕ Close</button>
 </div>
 </div>
+<div class="entry-body">
+<div class="entry-sync" id="syncMsg2"></div>
 <div class="input-group">
 <input type="text" id="newDescription" placeholder="Description (e.g., Exam Duty)">
 <input type="number" id="newAmount" placeholder="Amount (৳)" inputmode="decimal">
@@ -200,7 +245,8 @@ body *{visibility:hidden}
 <div class="form-msg" id="formMsg" role="alert"></div>
 <div class="item-list" id="itemList"></div>
 </div>
-</main>
+</div>
+</div>
 
 <div class="excel-modal-overlay" id="excelModal">
 <div class="excel-window">
@@ -286,6 +332,7 @@ function loadData() {
   return DEFAULTS.map(d => ({ ...d }));
 }
 let DATA = [];
+let loaded = false;
 
 function saveData() {}
 
@@ -303,6 +350,205 @@ function fmtDate(s) {
   const p = String(s).split("-");
   const d = new Date(p[0], p[1] - 1, p[2]);
   return isNaN(d) ? "" : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ===== Income charts (Stock graph + Monthly bars) =====
+const CHART_KEY = 'MFD_CHART_CACHE';
+const MODE_KEY = 'MFD_CHART_MODE';
+let chartMode = 'stock';
+try { if (localStorage.getItem(MODE_KEY) === 'month') chartMode = 'month'; } catch (e) {}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function S(tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function mk(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function pd(s) { const p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function compact(n) {
+  n = Math.round(n);
+  if (n >= 100000) return (n / 100000).toFixed(n >= 1000000 ? 0 : 1).replace(/\.0$/, "") + "L";
+  if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k";
+  return String(n);
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+function shortDate(t) { return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+
+function readChartCache() {
+  try {
+    const r = JSON.parse(localStorage.getItem(CHART_KEY));
+    return Array.isArray(r) ? r.filter(i => i && typeof i.amount === "number") : [];
+  } catch (e) { return []; }
+}
+function writeChartCache() {
+  try {
+    localStorage.setItem(CHART_KEY, JSON.stringify(DATA.map(i => ({ amount: i.amount, date: i.date || todayISO() }))));
+  } catch (e) {}
+}
+
+function stockSeries(items) {
+  const map = {};
+  items.forEach(i => { const k = i.date || todayISO(); map[k] = (map[k] || 0) + i.amount; });
+  const keys = Object.keys(map).sort();
+  if (!keys.length) return [];
+  let run = 0;
+  const pts = keys.map(k => { run += map[k]; return { t: pd(k).getTime(), v: run }; });
+  pts.unshift({ t: pts[0].t - 86400000, v: 0 });
+  return pts;
+}
+
+function monthSeries(items) {
+  if (!items.length) return [];
+  const map = {};
+  items.forEach(i => { const k = (i.date || todayISO()).slice(0, 7); map[k] = (map[k] || 0) + i.amount; });
+  const cur = todayISO().slice(0, 7);
+  if (!(cur in map)) map[cur] = 0;
+  const keys = Object.keys(map).sort();
+  let [y, m] = keys[0].split("-").map(Number);
+  const [ey, em] = keys[keys.length - 1].split("-").map(Number);
+  const out = [];
+  while (y < ey || (y === ey && m <= em)) {
+    const k = y + "-" + String(m).padStart(2, "0");
+    out.push({ k, v: map[k] || 0 });
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+  return out.slice(-12);
+}
+
+function drawGrid(svg, max, W, H, M) {
+  const ph = H - M.t - M.b;
+  for (let i = 0; i <= 4; i++) {
+    const y = M.t + ph * (1 - i / 4);
+    svg.appendChild(S("line", { x1: M.l, x2: W - M.r, y1: y, y2: y, stroke: "#263449", "stroke-width": 1 }));
+    svg.appendChild(S("text", { x: W - M.r + 5, y: y + 3, fill: "#94a3b8", "font-size": 9, "font-family": "Poppins,sans-serif" }, compact(max * i / 4)));
+  }
+}
+
+function stockChart(items) {
+  const W = 360, H = 210, M = { l: 10, r: 46, t: 12, b: 24 };
+  const pts = stockSeries(items);
+  if (!pts.length) return null;
+  const svg = S("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Income stock graph" });
+  svg.style.display = "block";
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const last = pts[pts.length - 1];
+  const max = niceMax(last.v * 1.05);
+  const t0 = pts[0].t, t1 = last.t, span = Math.max(t1 - t0, 1);
+  const X = t => M.l + (t - t0) / span * pw;
+  const Y = v => M.t + ph - (v / max) * ph;
+  drawGrid(svg, max, W, H, M);
+
+  const line = pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p.v).toFixed(1)).join(" ");
+  svg.appendChild(S("path", { d: line + " L" + X(t1).toFixed(1) + "," + Y(0).toFixed(1) + " L" + X(t0).toFixed(1) + "," + Y(0).toFixed(1) + " Z", fill: "#22c55e", "fill-opacity": .18 }));
+  svg.appendChild(S("path", { d: line, fill: "none", stroke: "#22c55e", "stroke-width": 2.2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+
+  const ly = Y(last.v);
+  svg.appendChild(S("line", { x1: M.l, x2: W - M.r, y1: ly, y2: ly, stroke: "#22c55e", "stroke-width": 1, "stroke-dasharray": "3 3", "stroke-opacity": .7 }));
+  pts.slice(1).forEach(p => svg.appendChild(S("circle", { cx: X(p.t), cy: Y(p.v), r: 2.5, fill: "#22c55e", stroke: "#0b1220", "stroke-width": 1 })));
+  svg.appendChild(S("circle", { cx: X(t1), cy: ly, r: 7, fill: "#22c55e", "fill-opacity": .25 }));
+  svg.appendChild(S("circle", { cx: X(t1), cy: ly, r: 3.8, fill: "#22c55e", stroke: "#fff", "stroke-width": 1.2 }));
+  svg.appendChild(S("rect", { x: W - M.r + 2, y: ly - 8, width: 42, height: 16, rx: 3, fill: "#22c55e" }));
+  svg.appendChild(S("text", { x: W - M.r + 23, y: ly + 3.5, "text-anchor": "middle", fill: "#052e16", "font-size": 9.5, "font-weight": 700, "font-family": "Poppins,sans-serif" }, compact(last.v)));
+
+  const ty = H - 8;
+  svg.appendChild(S("text", { x: X(t0), y: ty, "text-anchor": "start", fill: "#94a3b8", "font-size": 9, "font-family": "Poppins,sans-serif" }, shortDate(t0)));
+  svg.appendChild(S("text", { x: X((t0 + t1) / 2), y: ty, "text-anchor": "middle", fill: "#94a3b8", "font-size": 9, "font-family": "Poppins,sans-serif" }, shortDate((t0 + t1) / 2)));
+  svg.appendChild(S("text", { x: X(t1), y: ty, "text-anchor": "end", fill: "#94a3b8", "font-size": 9, "font-family": "Poppins,sans-serif" }, shortDate(t1)));
+
+  const prev = pts[pts.length - 2].v;
+  const diff = last.v - prev;
+  const pct = prev > 0 ? " (+" + parseFloat((diff / prev * 100).toFixed(1)) + "%)" : "";
+  const sum = mk("div", "chart-sum");
+  sum.appendChild(mk("b", "", fmt(last.v) + " ৳"));
+  sum.appendChild(mk("span", "chart-up", "▲ +" + fmt(diff) + " ৳" + pct));
+  return { svg, sum };
+}
+
+function monthChart(items) {
+  const ms = monthSeries(items);
+  if (!ms.length) return null;
+  const W = 360, H = 210, M = { l: 10, r: 46, t: 18, b: 34 };
+  const svg = S("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Monthly income bars" });
+  svg.style.display = "block";
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const maxV = Math.max.apply(null, ms.map(m => m.v));
+  const max = niceMax(maxV * 1.1);
+  const Y = v => M.t + ph - (v / max) * ph;
+  drawGrid(svg, max, W, H, M);
+
+  const n = ms.length, slot = pw / n, bw = Math.min(34, slot * 0.62);
+  const cur = todayISO().slice(0, 7);
+  ms.forEach((m, i) => {
+    const x = M.l + slot * i + (slot - bw) / 2;
+    const y = Y(m.v);
+    const parts = m.k.split("-");
+    if (m.v > 0) {
+      svg.appendChild(S("rect", { x: x, y: y, width: bw, height: Y(0) - y, rx: 3, fill: m.k === cur ? "#facc15" : "#22c55e" }));
+      svg.appendChild(S("text", { x: x + bw / 2, y: y - 4, "text-anchor": "middle", fill: "#e2e8f0", "font-size": 9, "font-weight": 600, "font-family": "Poppins,sans-serif" }, compact(m.v)));
+    }
+    const label = new Date(+parts[0], +parts[1] - 1, 1).toLocaleDateString('en-GB', { month: 'short' });
+    svg.appendChild(S("text", { x: x + bw / 2, y: H - M.b + 13, "text-anchor": "middle", fill: "#cbd5e1", "font-size": 9, "font-family": "Poppins,sans-serif" }, label));
+    if (i === 0 || parts[1] === "01") {
+      svg.appendChild(S("text", { x: x + bw / 2, y: H - M.b + 24, "text-anchor": "middle", fill: "#64748b", "font-size": 8, "font-family": "Poppins,sans-serif" }, parts[0]));
+    }
+  });
+
+  const curV = (ms.find(m => m.k === cur) || { v: 0 }).v;
+  const all = ms.reduce((s, m) => s + m.v, 0);
+  const sum = mk("div", "chart-sum");
+  sum.appendChild(mk("b", "", fmt(curV) + " ৳"));
+  sum.appendChild(mk("span", "chart-up", "ei mash"));
+  sum.appendChild(document.createTextNode(" · Total " + fmt(all) + " ৳"));
+  return { svg, sum };
+}
+
+function renderChartPanel(box, items) {
+  if (!box) return;
+  box.textContent = "";
+  const card = mk("div", "chart-card");
+  const head = mk("div", "chart-head");
+  head.appendChild(mk("span", "chart-title", "Income Chart"));
+  const tabs = mk("div", "chart-tabs");
+  [["stock", "📈 Stock Graph"], ["month", "📊 Monthly"]].forEach(pair => {
+    const b = mk("button", "chart-tab" + (chartMode === pair[0] ? " on" : ""), pair[1]);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      chartMode = pair[0];
+      try { localStorage.setItem(MODE_KEY, chartMode); } catch (e) {}
+      renderCharts();
+    });
+    tabs.appendChild(b);
+  });
+  head.appendChild(tabs);
+  card.appendChild(head);
+
+  const res = chartMode === "stock" ? stockChart(items) : monthChart(items);
+  if (!res) {
+    card.appendChild(mk("div", "chart-empty", "Graph dekhte login kore entry din."));
+  } else {
+    card.appendChild(res.sum);
+    card.appendChild(res.svg);
+  }
+  box.appendChild(card);
+}
+
+function renderCharts() {
+  const items = loaded ? DATA : readChartCache();
+  renderChartPanel($("loginChart"), items);
+  renderChartPanel($("mainChart"), items);
 }
 
 $("currentDate").textContent = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -325,6 +571,8 @@ function updateAllUI() {
   status.appendChild(sp);
 
   renderList();
+  if (loaded) writeChartCache();
+  renderCharts();
   if ($("excelModal").classList.contains("active")) renderExcelTable();
 }
 
@@ -454,6 +702,7 @@ async function downloadExcelFile() {
     }
   } catch (e) {
     if (e && e.code === "declined") return;
+    if (!$("excelModal").classList.contains("active")) openExcelModal();
     msg.textContent = "Download isn't available here.";
     msg.style.display = "block";
   }
@@ -461,6 +710,35 @@ async function downloadExcelFile() {
 
 function openExcelModal() { renderExcelTable(); $("dlMsg").style.display = "none"; $("excelModal").classList.add("active"); }
 function closeExcelModal() { $("excelModal").classList.remove("active"); }
+
+// ===== Monogram menu + Entry modal =====
+const menuPanel = $("menuPanel"), menuBtn = $("menuBtn");
+function openMenu() { menuPanel.classList.add("open"); menuBtn.setAttribute("aria-expanded", "true"); }
+function closeMenu() { menuPanel.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+menuBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  if (menuPanel.classList.contains("open")) closeMenu(); else openMenu();
+});
+document.addEventListener("click", e => { if (!$("menuWrap").contains(e.target)) closeMenu(); });
+
+function openEntry() {
+  closeMenu();
+  $("formMsg").textContent = "";
+  $("entryModal").classList.add("active");
+  setTimeout(() => $("newDescription").focus(), 60);
+}
+function closeEntry() { $("entryModal").classList.remove("active"); }
+function closeAllPanels() {
+  closeMenu();
+  ["excelModal", "entryModal", "wpModal"].forEach(id => $(id).classList.remove("active"));
+}
+
+$("menuEntry").addEventListener("click", openEntry);
+$("menuStatement").addEventListener("click", () => { closeMenu(); openExcelModal(); });
+$("menuCsv").addEventListener("click", () => { closeMenu(); downloadExcelFile(); });
+$("entryCloseBtn").addEventListener("click", closeEntry);
+$("entryModal").addEventListener("click", e => { if (e.target === $("entryModal")) closeEntry(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeAllPanels(); });
 
 $("openBtn").addEventListener("click", openExcelModal);
 $("closeBtn").addEventListener("click", closeExcelModal);
@@ -485,9 +763,9 @@ const FIREBASE_CONFIG = {
 };
 const LOGIN_EMAIL = "bup@income.app";
 
-let auth = null, db = null, loaded = false;
+let auth = null, db = null;
 const setMsg = t => { $("loginMsg").textContent = t; };
-const setSync = t => { $("syncMsg").textContent = t; };
+const setSync = t => { $("syncMsg").textContent = t; $("syncMsg2").textContent = t; };
 
 async function persist() {
   if (!db || !loaded) return;
@@ -528,7 +806,7 @@ if (typeof firebase === "undefined") {
   db = firebase.firestore();
   auth.onAuthStateChanged(u => {
     if (u) { $("loginBox").style.display = "none"; loadCloud(); }
-    else { $("loginBox").style.display = "flex"; loaded = false; DATA = []; updateAllUI(); }
+    else { closeAllPanels(); $("loginBox").style.display = "flex"; loaded = false; DATA = []; updateAllUI(); }
   });
 }
 
@@ -547,7 +825,7 @@ async function doLogin() {
 }
 $("loginBtn").addEventListener("click", doLogin);
 $("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
-$("logoutBtn").addEventListener("click", () => { if (auth) auth.signOut(); });
+$("logoutBtn").addEventListener("click", () => { closeMenu(); if (auth) auth.signOut(); });
 
 // ===== Wallpapers (online in Firestore + local cache for fast login screen) =====
 let wpList = [], sliderTimer = null, wpCloudOK = null, wpKey = "";
@@ -638,7 +916,6 @@ function cropImage(file) {
       let sw = img.width, sh = img.height;
       if (sw / sh > tr) sw = sh * tr; else sh = sw / tr;
 
-      // focus point: default image er center
       let cx = img.width / 2, cy = img.height / 2;
       const faces = await findFaces(img);
       if (faces.length) {
@@ -761,6 +1038,7 @@ function wpSay(t) {
 }
 
 async function openWp() {
+  closeMenu();
   wpSay("");
   $("wpModal").classList.add("active");
   await wpRefresh();

@@ -168,6 +168,13 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .v-fb{border:1px solid #a7f3d0;background:#ecfdf5;color:#064e3b;border-radius:6px;padding:6px 9px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
 .v-fb.del{background:#fef2f2;color:#dc2626;border-color:#fecaca}
 
+/* ===== File viewer ===== */
+.view-body{padding:10px;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:240px;max-height:75vh;overflow:auto}
+.view-body img,.view-body video{max-width:100%;max-height:72vh;display:block;border-radius:6px}
+.view-body audio{width:100%}
+.view-body iframe{width:100%;height:70vh;border:0;background:#fff;border-radius:6px}
+.view-none{color:#e2e8f0;text-align:center;padding:20px;font-size:.9rem;line-height:1.6}
+
 /* ===== Income chart (stock / monthly) ===== */
 #loginChart{margin-bottom:14px}
 #mainChart{width:100%;max-width:640px;margin-top:24px}
@@ -351,7 +358,7 @@ body *{visibility:hidden}
 </div>
 
 <div id="vOpen" style="display:none">
-<div class="v-note">File gulo encrypt hoye online save hoy. Site-e dekha jay na, shudhu download kora jay.</div>
+<div class="v-note">File gulo encrypt hoye online save hoy. Site-e dekha o download, dutoi kora jay.</div>
 <button type="button" class="v-btn alt" id="vChoose">📁 Choose File</button>
 <input type="file" id="vFile" multiple style="display:none">
 <div class="v-list" id="vList"></div>
@@ -360,6 +367,19 @@ body *{visibility:hidden}
 
 <div class="v-msg" id="vMsg" role="alert"></div>
 </div>
+</div>
+</div>
+
+<div class="excel-modal-overlay" id="viewModal">
+<div class="excel-window" style="max-width:760px">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">👁️</span><span id="viewTitle">Preview</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-download" id="viewDlBtn">⬇️ Download</button>
+<button type="button" class="btn btn-close" id="viewCloseBtn">✕ Close</button>
+</div>
+</div>
+<div class="view-body" id="viewBody"></div>
 </div>
 </div>
 
@@ -470,6 +490,7 @@ let registering = false;
 
 // vault state (declared early because closeAllPanels uses it)
 let vKey = null, vRaw = null, vMeta = null, vFiles = [], vTimer = null, vBusy = false, vHasBio = false, vState = "loading";
+let vViewUrl = null, vViewFile = null;
 
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('en-IN');
@@ -870,6 +891,7 @@ function closeEntry() { $("entryModal").classList.remove("active"); }
 function closeAllPanels() {
   closeMenu();
   closeCust();
+  closeViewer();
   closeVault(true);
   ["excelModal", "entryModal", "wpModal", "custModal"].forEach(id => $(id).classList.remove("active"));
 }
@@ -1403,6 +1425,7 @@ async function vUnlockPw(pw) {
 }
 
 function vLock() {
+  closeViewer();
   vKey = null;
   vRaw = null;
   vFiles = [];
@@ -1469,29 +1492,36 @@ async function vUpload(files) {
   vSay(m, !bad && !big);
 }
 
+async function vFetchPlain(f) {
+  const key = vKey;
+  const snap = await vRef().collection("vaultFiles").doc(f.id).collection("chunks").orderBy("n").get();
+  if (snap.size !== f.chunks) throw new Error("incomplete");
+  const parts = snap.docs.map(d => b64d(d.data().d));
+  let len = 0;
+  parts.forEach(p => { len += p.length; });
+  const all = new Uint8Array(len);
+  let off = 0;
+  parts.forEach(p => { all.set(p, off); off += p.length; });
+  return await decBytes(key, all);
+}
+
+function saveBlob(plain, name) {
+  const url = URL.createObjectURL(new Blob([plain], { type: "application/octet-stream" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
 async function vDownload(f) {
   if (vBusy || !vKey) return;
-  const key = vKey;
   vBusy = true;
   vSay("Download & decrypt hocche...");
   try {
-    const snap = await vRef().collection("vaultFiles").doc(f.id).collection("chunks").orderBy("n").get();
-    if (snap.size !== f.chunks) throw new Error("incomplete");
-    const parts = snap.docs.map(d => b64d(d.data().d));
-    let len = 0;
-    parts.forEach(p => { len += p.length; });
-    const all = new Uint8Array(len);
-    let off = 0;
-    parts.forEach(p => { all.set(p, off); off += p.length; });
-    const plain = await decBytes(key, all);
-    const url = URL.createObjectURL(new Blob([plain], { type: "application/octet-stream" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = f.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    saveBlob(await vFetchPlain(f), f.name);
     vSay("Download shuru hoyeche.", true);
   } catch (e) {
     vSay("Download hoyni. Internet check korun.");
@@ -1499,6 +1529,64 @@ async function vDownload(f) {
   vBusy = false;
   vTouch();
 }
+
+function closeViewer() {
+  $("viewModal").classList.remove("active");
+  $("viewBody").textContent = "";
+  if (vViewUrl) { URL.revokeObjectURL(vViewUrl); vViewUrl = null; }
+  vViewFile = null;
+}
+
+async function vView(f) {
+  if (vBusy || !vKey) return;
+  vBusy = true;
+  vSay("Decrypt hocche...");
+  try {
+    const plain = await vFetchPlain(f);
+    closeViewer();
+    vViewFile = f;
+    const type = (f.type || "").toLowerCase();
+    const body = $("viewBody");
+    $("viewTitle").textContent = f.name;
+    let el = null;
+    const mkUrl = t => { vViewUrl = URL.createObjectURL(new Blob([plain], { type: t })); return vViewUrl; };
+
+    if (type.startsWith("image/") && type !== "image/svg+xml") {
+      el = document.createElement("img");
+      el.src = mkUrl(type);
+      el.alt = f.name;
+    } else if (type.startsWith("video/")) {
+      el = document.createElement("video");
+      el.controls = true;
+      el.playsInline = true;
+      el.src = mkUrl(type);
+    } else if (type.startsWith("audio/")) {
+      el = document.createElement("audio");
+      el.controls = true;
+      el.src = mkUrl(type);
+    } else if (type === "application/pdf") {
+      el = document.createElement("iframe");
+      el.src = mkUrl(type);
+    } else if (type === "text/plain" || type === "text/csv") {
+      el = document.createElement("iframe");
+      el.setAttribute("sandbox", "");
+      el.src = mkUrl(type + ";charset=utf-8");
+    } else {
+      el = mk("div", "view-none", "Ei file-er preview hobe na. Upore Download e chap diye khulun.");
+    }
+    body.appendChild(el);
+    $("viewModal").classList.add("active");
+    vSay("");
+  } catch (e) {
+    vSay("File khola jayni. Internet check korun.");
+  }
+  vBusy = false;
+  vTouch();
+}
+
+$("viewCloseBtn").addEventListener("click", closeViewer);
+$("viewModal").addEventListener("click", e => { if (e.target === $("viewModal")) closeViewer(); });
+$("viewDlBtn").addEventListener("click", () => { if (vViewFile) vDownload(vViewFile); });
 
 async function vDelete(f) {
   if (vBusy || !vKey) return;
@@ -1545,6 +1633,9 @@ function vRenderList() {
     const info = mk("div", "v-fi");
     info.appendChild(mk("div", "v-fn", f.name));
     info.appendChild(mk("div", "v-fm", fmtSize(f.size) + " · " + fmtDateTime(f.added)));
+    const vw = mk("button", "v-fb", "👁️ View");
+    vw.type = "button";
+    vw.addEventListener("click", () => vView(f));
     const dl = mk("button", "v-fb", "⬇️ Download");
     dl.type = "button";
     dl.addEventListener("click", () => vDownload(f));
@@ -1552,7 +1643,7 @@ function vRenderList() {
     del.type = "button";
     del.setAttribute("aria-label", "Delete");
     del.addEventListener("click", () => vDelete(f));
-    row.append(info, dl, del);
+    row.append(info, vw, dl, del);
     box.appendChild(row);
   });
 }

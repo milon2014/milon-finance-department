@@ -109,6 +109,10 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .login-card button{width:100%;padding:11px;background:#064e3b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
 .login-card .err{min-height:1.2em;color:#dc2626;font-size:.82rem;font-weight:600;margin-top:8px}
 .login-card .f-label{display:block;text-align:left;font-size:.75rem;color:#047857;font-weight:700;margin:0 0 3px 2px;text-transform:uppercase;letter-spacing:.4px}
+.login-card .err.ok{color:#047857}
+.login-card .or-line{margin:12px 0 8px;font-size:.78rem;color:#94a3b8}
+.login-card .g-btn{background:#fff;color:#1e293b;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;gap:10px}
+.login-card .g-btn .g-ic{font-weight:800;font-size:1.1rem;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent}
 .login-card .switch-link{margin-top:12px;font-size:.82rem;color:#475569}
 .login-card .link-btn{width:auto;display:inline;background:none;color:#047857;padding:0;border-radius:0;font-size:.82rem;font-weight:700;text-decoration:underline}
 
@@ -248,7 +252,18 @@ body *{visibility:hidden}
 <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
 <button type="button" id="loginBtn">Login</button>
 <div class="err" id="loginMsg" role="alert"></div>
+<div class="or-line">— ba —</div>
+<button type="button" class="g-btn" id="googleBtn"><span class="g-ic">G</span><span>Google diye Login</span></button>
+<div class="switch-link"><button type="button" class="link-btn" id="toForgot">Password bhule gechen?</button></div>
 <div class="switch-link">Account nei? <button type="button" class="link-btn" id="toRegister">Registration korun</button></div>
+</div>
+
+<div id="forgotView" style="display:none">
+<p>Email din, Password reset er link pathiye dibo</p>
+<input type="email" id="forgotEmail" placeholder="Apnar Email" autocomplete="email">
+<button type="button" id="forgotBtn">Reset Link Pathan</button>
+<div class="err" id="forgotMsg" role="alert"></div>
+<div class="switch-link"><button type="button" class="link-btn" id="forgotBack">Login e fire jan</button></div>
 </div>
 
 <div id="regView" style="display:none">
@@ -1106,6 +1121,7 @@ if (typeof firebase === "undefined") {
 function showView(v) {
   $("loginView").style.display = v === "login" ? "" : "none";
   $("regView").style.display = v === "reg" ? "" : "none";
+  $("forgotView").style.display = v === "forgot" ? "" : "none";
 }
 $("toRegister").addEventListener("click", () => { setMsg(""); setRegMsg(""); showView("reg"); });
 $("toLogin").addEventListener("click", () => { setMsg(""); setRegMsg(""); showView("login"); });
@@ -1176,6 +1192,82 @@ async function doRegister() {
 }
 $("regBtn").addEventListener("click", doRegister);
 $("regPass2").addEventListener("keydown", e => { if (e.key === "Enter") doRegister(); });
+
+// ===== Forgot password (email reset link) =====
+const setForgot = (t, ok) => { const m = $("forgotMsg"); m.textContent = t; m.className = "err" + (ok ? " ok" : ""); };
+$("toForgot").addEventListener("click", () => {
+  setMsg(""); setForgot("");
+  $("forgotEmail").value = $("loginEmail").value.trim();
+  showView("forgot");
+});
+$("forgotBack").addEventListener("click", () => { setForgot(""); showView("login"); });
+
+async function doForgot() {
+  if (!auth) { setForgot("Internet lagbe."); return; }
+  const email = $("forgotEmail").value.trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) { setForgot("Thik Email din."); return; }
+  setForgot("Pathano hocche...", true);
+  try {
+    await auth.sendPasswordResetEmail(email);
+    setForgot("Jodi ei email e account thake, reset link pathano hoyeche. Inbox ba Spam check korun.", true);
+  } catch (e) {
+    const c = e && e.code;
+    setForgot(
+      c === "auth/invalid-email" ? "Thik Email din." :
+      c === "auth/too-many-requests" ? "Onek beshi chesta hoyeche. Pore abar chesta korun." :
+      c === "auth/network-request-failed" ? "Internet check korun." :
+      "Pathano jayni. Abar chesta korun."
+    );
+  }
+}
+$("forgotBtn").addEventListener("click", doForgot);
+$("forgotEmail").addEventListener("keydown", e => { if (e.key === "Enter") doForgot(); });
+
+// ===== Google login =====
+async function doGoogle() {
+  if (!auth || !db) { setMsg("Internet lagbe."); return; }
+  setMsg("Google e connect hocche...");
+  registering = true;
+  let isNew = false, created = false;
+  try {
+    const prov = new firebase.auth.GoogleAuthProvider();
+    prov.setCustomParameters({ prompt: "select_account" });
+    const res = await auth.signInWithPopup(prov);
+    const u = res.user;
+    const mail = (u.email || "").toLowerCase();
+    isNew = !!(res.additionalUserInfo && res.additionalUserInfo.isNewUser);
+    if (isNew && mail !== LOGIN_EMAIL) {
+      await db.collection("users").doc(u.uid).set({
+        name: u.displayName || mail.split("@")[0] || "User",
+        dob: "",
+        mobile: "",
+        email: mail,
+        items: [],
+        joined: Date.now(),
+        lastSeen: Date.now(),
+        online: true
+      });
+    }
+    created = true;
+    registering = false;
+    setMsg("");
+    await startSession(u);
+  } catch (e) {
+    registering = false;
+    if (isNew && !created && auth.currentUser) { try { await auth.currentUser.delete(); } catch (x) {} }
+    const c = e && e.code;
+    setMsg(
+      c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "" :
+      c === "auth/popup-blocked" ? "Popup block hoyeche. Browser e popup allow korun." :
+      c === "auth/account-exists-with-different-credential" ? "Ei email diye onno paddhotite account ache. Email o Password diye login korun." :
+      c === "auth/unauthorized-domain" ? "Ei site Firebase e authorize kora nei." :
+      c === "auth/operation-not-allowed" ? "Firebase e Google login chalu kora nei." :
+      c === "auth/network-request-failed" ? "Internet check korun." :
+      "Google login hoyni. Abar chesta korun."
+    );
+  }
+}
+$("googleBtn").addEventListener("click", doGoogle);
 
 async function doLogout() {
   closeMenu();

@@ -175,6 +175,10 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .v-table .v-sl{width:36px;text-align:center;font-weight:700;color:#374151;background:#e5e7eb}
 .v-table .v-ac{width:1%;white-space:nowrap}
 .v-acb{display:flex;gap:4px;flex-wrap:wrap}
+.sheet-tbl td{padding:8px;vertical-align:middle}
+.sheet-tbl .sh-name{word-break:break-word;min-width:120px}
+.sheet-tbl .sh-name small{display:block;color:#64748b;font-size:.72rem;margin-top:2px}
+.sheet-tbl .sh-ac{white-space:nowrap}
 
 /* ===== File viewer ===== */
 .view-body{padding:10px;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:240px;max-height:75vh;overflow:auto}
@@ -369,11 +373,34 @@ body *{visibility:hidden}
 <div class="v-note">File gulo encrypt hoye online save hoy. Site-e dekha o download, dutoi kora jay.</div>
 <button type="button" class="v-btn alt" id="vChoose">📁 Choose File</button>
 <input type="file" id="vFile" multiple style="display:none">
-<div class="v-list" id="vList"></div>
+<button type="button" class="v-btn" id="vSheetBtn">📊 Files Sheet (Excel)</button>
+<div class="v-note" id="vCount" style="margin-top:8px"></div>
 <div id="vBioRow" style="margin-top:12px"></div>
 </div>
 
 <div class="v-msg" id="vMsg" role="alert"></div>
+</div>
+</div>
+</div>
+
+<div class="excel-modal-overlay" id="sheetModal">
+<div class="excel-window" style="max-width:720px">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">X</span><span>My_Documents_Files.xlsx</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-close" id="sheetCloseBtn">✕ Close</button>
+</div>
+</div>
+<div class="formula-bar">
+<span class="cell-ref">B2</span>
+<span class="fx-label">fx</span>
+<div class="formula-input" id="sheetInfo"></div>
+</div>
+<div class="v-msg" id="sheetMsg" style="padding:0 14px;margin:6px 0 0"></div>
+<div class="excel-grid-container" id="sheetBody"></div>
+<div class="excel-sheet-tabs">
+<span class="sheet-tab">Sheet1: My Documents</span>
+<span id="sheetCount"></span>
 </div>
 </div>
 </div>
@@ -899,6 +926,7 @@ function closeEntry() { $("entryModal").classList.remove("active"); }
 function closeAllPanels() {
   closeMenu();
   closeCust();
+  closeSheet();
   closeViewer();
   closeVault(true);
   ["excelModal", "entryModal", "wpModal", "custModal"].forEach(id => $(id).classList.remove("active"));
@@ -1301,9 +1329,11 @@ const vUid = () => auth.currentUser.uid;
 const vRef = () => db.collection("users").doc(vUid());
 
 function vSay(t, ok) {
-  const m = $("vMsg");
-  m.textContent = t || "";
-  m.className = "v-msg" + (ok ? " ok" : "");
+  ["vMsg", "sheetMsg"].forEach(id => {
+    const m = $(id);
+    m.textContent = t || "";
+    m.className = "v-msg" + (ok ? " ok" : "");
+  });
 }
 function fmtSize(n) {
   return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B";
@@ -1433,6 +1463,7 @@ async function vUnlockPw(pw) {
 }
 
 function vLock() {
+  closeSheet();
   closeViewer();
   vKey = null;
   vRaw = null;
@@ -1630,34 +1661,50 @@ function vSet(s) {
 }
 
 function vRenderList() {
-  const box = $("vList");
+  const box = $("sheetBody");
   box.textContent = "";
-  if (!vFiles.length) {
-    box.appendChild(mk("div", "empty", "Kono file nei. Choose File e chap diye file din."));
-    return;
-  }
-  const wrap = mk("div", "v-twrap");
-  const t = mk("table", "v-table");
+  const n = vFiles.length;
+  $("sheetCount").textContent = "Total files: " + n;
+  $("vCount").textContent = "Total " + n + " ta file. Dekhte / download korte Files Sheet e chap din.";
+  $("sheetInfo").textContent = n ? "=COUNTA(B2:B" + (n + 1) + ")" : "=0";
+
+  const t = mk("table", "excel-table sheet-tbl");
   const th = document.createElement("thead");
   const hr = document.createElement("tr");
-  ["SL", "File Name", "Action"].forEach(h => hr.appendChild(mk("th", "", h)));
+  ["", "A", "B", "C", "D"].forEach(h => hr.appendChild(mk("th", "col-header", h)));
   th.appendChild(hr);
   t.appendChild(th);
+
   const tb = document.createElement("tbody");
+  const title = document.createElement("tr");
+  title.className = "table-title-row";
+  title.append(mk("td", "row-num", "1"), mk("td", "", "SL"), mk("td", "", "File Name"), mk("td", "", "Size"), mk("td", "", "Action"));
+  tb.appendChild(title);
+
+  if (!n) {
+    const r = document.createElement("tr");
+    r.appendChild(mk("td", "row-num", "2"));
+    const c = mk("td", "", "Kono file nei. Vault e Choose File diye file din.");
+    c.colSpan = 4;
+    r.appendChild(c);
+    tb.appendChild(r);
+  }
+
   vFiles.forEach((f, i) => {
     const tr = document.createElement("tr");
-    tr.appendChild(mk("td", "v-sl", String(i + 1)));
-    const nm = mk("td", "v-nm");
-    nm.appendChild(mk("div", "v-fn", f.name));
-    nm.appendChild(mk("div", "v-fm", fmtSize(f.size) + " · " + fmtDateTime(f.added)));
-    const ac = mk("td", "v-ac");
+    const sl = mk("td", "", String(i + 1));
+    sl.style.textAlign = "center";
+    const nm = mk("td", "sh-name", f.name);
+    nm.appendChild(mk("small", "", fmtDateTime(f.added)));
+    const sz = mk("td", "", fmtSize(f.size));
+    sz.style.whiteSpace = "nowrap";
+    const ac = mk("td", "sh-ac");
     const bx = mk("div", "v-acb");
     const vw = mk("button", "v-fb", "👁️ View");
     vw.type = "button";
     vw.addEventListener("click", () => vView(f));
-    const dl = mk("button", "v-fb", "⬇️");
+    const dl = mk("button", "v-fb", "⬇️ Download");
     dl.type = "button";
-    dl.setAttribute("aria-label", "Download");
     dl.addEventListener("click", () => vDownload(f));
     const del = mk("button", "v-fb del", "🗑️");
     del.type = "button";
@@ -1665,12 +1712,11 @@ function vRenderList() {
     del.addEventListener("click", () => vDelete(f));
     bx.append(vw, dl, del);
     ac.appendChild(bx);
-    tr.append(nm, ac);
+    tr.append(mk("td", "row-num", String(i + 2)), sl, nm, sz, ac);
     tb.appendChild(tr);
   });
   t.appendChild(tb);
-  wrap.appendChild(t);
-  box.appendChild(wrap);
+  box.appendChild(t);
 }
 
 function vRenderBio() {
@@ -1770,6 +1816,12 @@ $("vCloseBtn").addEventListener("click", () => closeVault(false));
 $("vaultModal").addEventListener("click", e => { if (e.target === $("vaultModal")) closeVault(false); });
 $("vaultModal").addEventListener("pointerdown", vTouch);
 $("vaultModal").addEventListener("keydown", vTouch);
+function openSheet() { if (!vKey) return; $("sheetModal").classList.add("active"); vTouch(); }
+function closeSheet() { $("sheetModal").classList.remove("active"); }
+$("vSheetBtn").addEventListener("click", openSheet);
+$("sheetCloseBtn").addEventListener("click", closeSheet);
+$("sheetModal").addEventListener("click", e => { if (e.target === $("sheetModal")) closeSheet(); });
+$("sheetModal").addEventListener("pointerdown", vTouch);
 $("vLockBtn").addEventListener("click", () => { if (vBusy) return; vLock(); vSet("locked"); vSay(""); });
 $("vUnlockBtn").addEventListener("click", vDoUnlock);
 $("vPw").addEventListener("keydown", e => { if (e.key === "Enter") vDoUnlock(); });

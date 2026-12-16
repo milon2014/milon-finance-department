@@ -167,6 +167,14 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .v-fm{font-size:.72rem;color:#64748b}
 .v-fb{border:1px solid #a7f3d0;background:#ecfdf5;color:#064e3b;border-radius:6px;padding:6px 9px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
 .v-fb.del{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.v-twrap{overflow-x:auto}
+.v-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.v-table th{background:#107c41;color:#fff;font-weight:700;padding:7px 6px;border:1px solid #0b5e30;text-align:left;font-size:.8rem}
+.v-table td{border:1px solid #cbd5e1;padding:7px 6px;vertical-align:middle}
+.v-table tbody tr:nth-child(even){background:#f9fafb}
+.v-table .v-sl{width:36px;text-align:center;font-weight:700;color:#374151;background:#e5e7eb}
+.v-table .v-ac{width:1%;white-space:nowrap}
+.v-acb{display:flex;gap:4px;flex-wrap:wrap}
 
 /* ===== File viewer ===== */
 .view-body{padding:10px;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:240px;max-height:75vh;overflow:auto}
@@ -1445,7 +1453,7 @@ function vTouch() {
 
 async function vLoadFiles() {
   const key = vKey;
-  const snap = await vRef().collection("vaultFiles").orderBy("added", "desc").get();
+  const snap = await vRef().collection("vaultFiles").orderBy("added", "asc").get();
   const out = [];
   for (const d of snap.docs) {
     const x = d.data();
@@ -1628,24 +1636,41 @@ function vRenderList() {
     box.appendChild(mk("div", "empty", "Kono file nei. Choose File e chap diye file din."));
     return;
   }
-  vFiles.forEach(f => {
-    const row = mk("div", "v-file");
-    const info = mk("div", "v-fi");
-    info.appendChild(mk("div", "v-fn", f.name));
-    info.appendChild(mk("div", "v-fm", fmtSize(f.size) + " · " + fmtDateTime(f.added)));
+  const wrap = mk("div", "v-twrap");
+  const t = mk("table", "v-table");
+  const th = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["SL", "File Name", "Action"].forEach(h => hr.appendChild(mk("th", "", h)));
+  th.appendChild(hr);
+  t.appendChild(th);
+  const tb = document.createElement("tbody");
+  vFiles.forEach((f, i) => {
+    const tr = document.createElement("tr");
+    tr.appendChild(mk("td", "v-sl", String(i + 1)));
+    const nm = mk("td", "v-nm");
+    nm.appendChild(mk("div", "v-fn", f.name));
+    nm.appendChild(mk("div", "v-fm", fmtSize(f.size) + " · " + fmtDateTime(f.added)));
+    const ac = mk("td", "v-ac");
+    const bx = mk("div", "v-acb");
     const vw = mk("button", "v-fb", "👁️ View");
     vw.type = "button";
     vw.addEventListener("click", () => vView(f));
-    const dl = mk("button", "v-fb", "⬇️ Download");
+    const dl = mk("button", "v-fb", "⬇️");
     dl.type = "button";
+    dl.setAttribute("aria-label", "Download");
     dl.addEventListener("click", () => vDownload(f));
     const del = mk("button", "v-fb del", "🗑️");
     del.type = "button";
     del.setAttribute("aria-label", "Delete");
     del.addEventListener("click", () => vDelete(f));
-    row.append(info, vw, dl, del);
-    box.appendChild(row);
+    bx.append(vw, dl, del);
+    ac.appendChild(bx);
+    tr.append(nm, ac);
+    tb.appendChild(tr);
   });
+  t.appendChild(tb);
+  wrap.appendChild(t);
+  box.appendChild(wrap);
 }
 
 function vRenderBio() {

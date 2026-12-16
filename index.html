@@ -176,6 +176,7 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .v-table .v-ac{width:1%;white-space:nowrap}
 .v-acb{display:flex;gap:4px;flex-wrap:wrap}
 .sheet-tbl td{padding:8px;vertical-align:middle}
+.x-del{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:4px 10px;border-radius:5px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit;white-space:nowrap}
 .sheet-tbl .sh-name{word-break:break-word;min-width:120px}
 .sheet-tbl .sh-name small{display:block;color:#64748b;font-size:.72rem;margin-top:2px}
 .sheet-tbl .sh-ac{white-space:nowrap}
@@ -207,7 +208,7 @@ body *{visibility:hidden}
 .excel-window,.excel-window *{visibility:visible}
 .excel-modal-overlay{position:absolute;left:0;top:0;background:#fff;padding:0}
 .excel-window{box-shadow:none;border:1px solid #000;max-width:100%}
-.excel-ribbon,.formula-bar,.excel-sheet-tabs{display:none!important}
+.excel-ribbon,.formula-bar,.excel-sheet-tabs,.act-col{display:none!important}
 }
 </style>
 </head>
@@ -438,7 +439,6 @@ body *{visibility:hidden}
 <div class="toolbar-actions">
 <button type="button" class="btn btn-print" id="printBtn" style="display:none;background:#fff;color:#107c41">🖨️ Print</button>
 <button type="button" class="btn btn-download" id="dlBtn">⬇️ Download Excel (CSV)</button>
-<button type="button" class="btn btn-wp" id="wpOpenBtn1" style="display:none">🖼️ Add Wallpaper</button>
 <button type="button" class="btn btn-close" id="closeBtn">✕ Close</button>
 </div>
 </div>
@@ -465,6 +465,7 @@ body *{visibility:hidden}
 <th class="col-header" style="width:12%">A</th>
 <th class="col-header">B</th>
 <th class="col-header" style="width:30%">C</th>
+<th class="col-header act-col" style="width:110px">D</th>
 </tr></thead>
 <tbody id="excelTableBody"></tbody>
 </table>
@@ -836,7 +837,7 @@ function renderExcelTable() {
 
   const h = document.createElement("tr");
   h.className = "table-title-row";
-  h.append(cell("td", "1", "row-num"), cell("td", "SL", "", "text-align:center"), cell("td", "Description"), cell("td", "Amount (BDT)", "", "text-align:right"));
+  h.append(cell("td", "1", "row-num"), cell("td", "SL", "", "text-align:center"), cell("td", "Description"), cell("td", "Amount (BDT)", "", "text-align:right"), cell("td", "Action", "act-col", "text-align:center"));
   tbody.appendChild(h);
 
   DATA.forEach((item, i) => {
@@ -849,7 +850,20 @@ function renderExcelTable() {
       s.textContent = fmtDate(item.date);
       dc.appendChild(s);
     }
-    r.append(cell("td", String(i + 2), "row-num"), cell("td", String(i + 1), "", "text-align:center"), dc, cell("td", fmt(item.amount) + " ৳", "amount-cell"));
+    const ac = cell("td", "", "act-col", "text-align:center");
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "x-del";
+    delBtn.textContent = "🗑️ Delete";
+    delBtn.addEventListener("click", () => {
+      if (!loaded) return;
+      if (!confirm(item.name + " entry muche felben?")) return;
+      DATA.splice(i, 1);
+      updateAllUI();
+      persist();
+    });
+    ac.appendChild(delBtn);
+    r.append(cell("td", String(i + 2), "row-num"), cell("td", String(i + 1), "", "text-align:center"), dc, cell("td", fmt(item.amount) + " ৳", "amount-cell"), ac);
     tbody.appendChild(r);
   });
 
@@ -859,7 +873,7 @@ function renderExcelTable() {
   tr.className = "total-row";
   const lbl = cell("td", "Total Extra Income:", "", "text-align:right");
   lbl.colSpan = 2;
-  tr.append(cell("td", String(totalRowNo), "row-num"), lbl, cell("td", fmt(sum) + " ৳", "amount-cell"));
+  tr.append(cell("td", String(totalRowNo), "row-num"), lbl, cell("td", fmt(sum) + " ৳", "amount-cell"), cell("td", "", "act-col"));
   tbody.appendChild(tr);
 
   $("activeCellRef").textContent = "C" + totalRowNo;
@@ -1015,7 +1029,6 @@ async function loadCloud() {
 function applyRole() {
   $("menuCustomers").style.display = isAdmin ? "" : "none";
   $("wpOpenBtn2").style.display = isAdmin ? "" : "none";
-  $("wpOpenBtn1").style.display = isAdmin ? "" : "none";
   $("menuUser").textContent = isAdmin ? "👑 Admin" : "👤 " + (profile && profile.name ? profile.name : "Customer");
 }
 
@@ -2086,7 +2099,6 @@ async function openWp() {
 }
 function closeWp() { $("wpModal").classList.remove("active"); }
 
-$("wpOpenBtn1").addEventListener("click", openWp);
 $("wpOpenBtn2").addEventListener("click", openWp);
 $("wpCloseBtn").addEventListener("click", closeWp);
 $("wpModal").addEventListener("click", e => { if (e.target === $("wpModal")) closeWp(); });

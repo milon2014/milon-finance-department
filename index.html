@@ -26,6 +26,7 @@ header p{font-size:.88rem;color:#a7f3d0;margin-top:3px}
 .menu-dot{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#eab308;color:#022c22;font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #022c22;line-height:1}
 .menu-panel{display:none;position:absolute;left:0;top:calc(100% + 12px);min-width:230px;background:#fff;border:2px solid #eab308;border-radius:12px;box-shadow:0 16px 36px rgba(2,44,34,.45);padding:10px;flex-direction:column;gap:6px;color:#1e293b}
 .menu-panel.open{display:flex}
+.menu-user{font-size:.85rem;font-weight:700;color:#064e3b;padding:2px 4px;word-break:break-word}
 .menu-sync{font-size:.76rem;color:#047857;min-height:1.1em;padding:0 4px 4px}
 .menu-item{width:100%;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid #a7f3d0;background:#ecfdf5;color:#064e3b;font-weight:600;font-size:.92rem;font-family:inherit;cursor:pointer}
 .menu-item:hover{background:#d1fae5}
@@ -97,7 +98,7 @@ table.excel-table{width:100%;border-collapse:collapse;font-size:.95rem}
 footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight:500;background:rgba(255,255,255,.55);border-top:1px solid rgba(16,185,129,.2)}
 @media(max-width:640px){header h1{font-size:1.05rem;letter-spacing:.2px}header{padding:14px 12px}main{justify-content:flex-start;padding:18px 12px}.motto-badge{font-size:1.2rem;padding:4px 16px;letter-spacing:1.8px}.menu-wrap{left:10px;top:10px;transform:none}.header-monogram{width:50px;height:50px}.menu-dot{width:20px;height:20px;font-size:.72rem}}
 
-/* ===== Login screen ===== */
+/* ===== Login / Registration screen ===== */
 #loginBox{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at top,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);display:flex;overflow-y:auto;padding:20px}
 .login-wrap{margin:auto;width:100%;max-width:340px}
 .login-card{background:#fff;border:1px solid #a7f3d0;border-radius:14px;box-shadow:0 10px 30px rgba(6,78,59,.2);padding:26px 22px;width:100%;text-align:center;color:#1e293b}
@@ -107,6 +108,9 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .login-card input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;font-family:inherit;margin-bottom:10px;background:#fff;color:#1e293b}
 .login-card button{width:100%;padding:11px;background:#064e3b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
 .login-card .err{min-height:1.2em;color:#dc2626;font-size:.82rem;font-weight:600;margin-top:8px}
+.login-card .f-label{display:block;text-align:left;font-size:.75rem;color:#047857;font-weight:700;margin:0 0 3px 2px;text-transform:uppercase;letter-spacing:.4px}
+.login-card .switch-link{margin-top:12px;font-size:.82rem;color:#475569}
+.login-card .link-btn{width:auto;display:inline;background:none;color:#047857;padding:0;border-radius:0;font-size:.82rem;font-weight:700;text-decoration:underline}
 
 /* ===== Wallpaper slider (login screen) ===== */
 .wp-banner{display:none;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;border:3px solid #eab308;box-shadow:0 10px 26px rgba(6,78,59,.3);margin-bottom:14px;background:#022c22}
@@ -121,6 +125,48 @@ footer{text-align:center;padding:14px;font-size:.85rem;color:#064e3b;font-weight
 .wp-item{border:2px solid #a7f3d0;border-radius:8px;overflow:hidden;background:#f1f5f9}
 .wp-item img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .wp-item button{width:100%;background:#fef2f2;color:#dc2626;border:none;border-top:1px solid #fecaca;padding:6px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
+
+/* ===== Customers (admin) ===== */
+.cust-sum{background:#ecfdf5;color:#064e3b;font-weight:700;font-size:.85rem;padding:10px 16px;border-bottom:1px solid #a7f3d0}
+.cust-body{max-height:65vh;overflow-y:auto;padding:10px 12px}
+.cust-card{border:1px solid #a7f3d0;border-radius:10px;margin-bottom:8px;background:#f8fffb;overflow:hidden}
+.cust-head{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.cust-av{position:relative;width:40px;height:40px;border-radius:50%;background:#064e3b;color:#fde047;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cust-dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#94a3b8;border:2px solid #fff}
+.cust-dot.on{background:#22c55e}
+.cust-info{flex:1;min-width:0;text-align:left}
+.cust-name{font-weight:700;color:#064e3b;font-size:.95rem;word-break:break-word}
+.cust-status{font-size:.76rem;color:#64748b}
+.cust-status.on{color:#16a34a;font-weight:700}
+.cust-arrow{color:#047857;font-weight:800}
+.cust-det{display:none;border-top:1px solid #d1fae5;padding:10px 12px;font-size:.84rem;text-align:left;background:#fff}
+.cust-card.open .cust-det{display:block}
+.cust-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #e2e8f0}
+.cust-row span:first-child{color:#64748b;flex-shrink:0}
+.cust-row span:last-child{font-weight:600;color:#1e293b;text-align:right;word-break:break-all}
+.cust-items{margin-top:8px}
+.cust-items h4{font-size:.82rem;color:#064e3b;margin-bottom:4px}
+.cust-item{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;padding:3px 0;border-bottom:1px solid #f1f5f9}
+.cust-del{margin-top:10px;width:100%;padding:8px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* ===== Vault (My Documents) ===== */
+.vault-body{padding:16px;text-align:left}
+.v-title{font-weight:700;color:#064e3b;margin-bottom:8px;font-size:1rem}
+.v-note{font-size:.8rem;color:#475569;margin-bottom:10px;line-height:1.5}
+.v-warn{background:#fef9c3;color:#713f12;border-radius:8px;padding:8px 10px;font-size:.78rem;margin-bottom:10px;line-height:1.5}
+.vault-body input[type=password]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;font-family:inherit;margin-bottom:8px;background:#fff;color:#1e293b}
+.v-btn{width:100%;padding:10px;background:#064e3b;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.92rem;cursor:pointer;font-family:inherit;margin-top:8px}
+.v-btn.alt{background:#eab308;color:#022c22}
+.v-btn.ghost{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.v-msg{min-height:1.2em;font-size:.82rem;color:#dc2626;font-weight:600;margin-top:10px}
+.v-msg.ok{color:#047857}
+.v-list{margin-top:12px;border-top:1px solid #e2e8f0;max-height:42vh;overflow-y:auto}
+.v-file{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #e2e8f0}
+.v-fi{flex:1;min-width:0}
+.v-fn{font-weight:600;font-size:.88rem;word-break:break-word}
+.v-fm{font-size:.72rem;color:#64748b}
+.v-fb{border:1px solid #a7f3d0;background:#ecfdf5;color:#064e3b;border-radius:6px;padding:6px 9px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+.v-fb.del{background:#fef2f2;color:#dc2626;border-color:#fecaca}
 
 /* ===== Income chart (stock / monthly) ===== */
 #loginChart{margin-bottom:14px}
@@ -175,10 +221,35 @@ body *{visibility:hidden}
 <div class="login-card">
 <svg aria-hidden="true"><use href="#bup-monogram"></use></svg>
 <h2>Milon Finance Department</h2>
-<p>Password diye login korun</p>
+
+<div id="loginView">
+<p>Email o Password diye login korun</p>
+<input type="email" id="loginEmail" placeholder="Email (admin hole faka rakhun)" autocomplete="username">
 <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
 <button type="button" id="loginBtn">Login</button>
 <div class="err" id="loginMsg" role="alert"></div>
+<div class="switch-link">Account nei? <button type="button" class="link-btn" id="toRegister">Registration korun</button></div>
+</div>
+
+<div id="regView" style="display:none">
+<p>Notun account khulun</p>
+<label class="f-label" for="regName">Name</label>
+<input type="text" id="regName" placeholder="Apnar nam" autocomplete="name">
+<label class="f-label" for="regDob">Birth of Date</label>
+<input type="date" id="regDob">
+<label class="f-label" for="regMobile">Mobile</label>
+<input type="tel" id="regMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
+<label class="f-label" for="regEmail">Email</label>
+<input type="email" id="regEmail" placeholder="example@mail.com" autocomplete="email">
+<label class="f-label" for="regPass">Password</label>
+<input type="password" id="regPass" placeholder="Minimum 6 character" autocomplete="new-password">
+<label class="f-label" for="regPass2">Confirm Password</label>
+<input type="password" id="regPass2" placeholder="Abar Password din" autocomplete="new-password">
+<button type="button" id="regBtn">Registration</button>
+<div class="err" id="regMsg" role="alert"></div>
+<div class="switch-link">Account ache? <button type="button" class="link-btn" id="toLogin">Login korun</button></div>
+</div>
+
 </div>
 </div>
 </div>
@@ -190,11 +261,14 @@ body *{visibility:hidden}
 <span class="menu-dot" aria-hidden="true">☰</span>
 </button>
 <div class="menu-panel" id="menuPanel">
+<div class="menu-user" id="menuUser"></div>
 <div class="menu-sync" id="syncMsg"></div>
 <button type="button" class="menu-item" id="menuEntry">✏️ Entry Add / Remove</button>
 <button type="button" class="menu-item" id="menuStatement">📋 Statement (Excel)</button>
 <button type="button" class="menu-item" id="menuCsv">⬇️ Download CSV</button>
-<button type="button" class="menu-item" id="wpOpenBtn2">🖼️ Wallpaper</button>
+<button type="button" class="menu-item" id="menuVault">🔐 My Documents</button>
+<button type="button" class="menu-item" id="menuCustomers" style="display:none">👥 Customers</button>
+<button type="button" class="menu-item" id="wpOpenBtn2" style="display:none">🖼️ Wallpaper</button>
 <button type="button" class="menu-item danger" id="logoutBtn">🚪 Logout</button>
 </div>
 </div>
@@ -248,6 +322,60 @@ body *{visibility:hidden}
 </div>
 </div>
 
+<div class="excel-modal-overlay" id="vaultModal">
+<div class="excel-window" style="max-width:560px">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">🔐</span><span>My Documents (Encrypted)</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-wp" id="vLockBtn" style="display:none">🔒 Lock</button>
+<button type="button" class="btn btn-close" id="vCloseBtn">✕ Close</button>
+</div>
+</div>
+<div class="vault-body">
+
+<div id="vLoading" class="v-note">Loading...</div>
+
+<div id="vSetup" style="display:none">
+<div class="v-title">Vault Password set korun</div>
+<div class="v-warn">⚠️ Ei password-i apnar file-er chabi. Hariye gele file ar khola jabe na, kono recovery nei. Login password theke alada ekta password din.</div>
+<input type="password" id="vNewPw" placeholder="Vault Password (minimum 8 character)" autocomplete="new-password">
+<input type="password" id="vNewPw2" placeholder="Confirm Vault Password" autocomplete="new-password">
+<button type="button" class="v-btn" id="vCreateBtn">🔐 Vault toiri korun</button>
+</div>
+
+<div id="vLocked" style="display:none">
+<div class="v-title">🔒 Vault locked</div>
+<input type="password" id="vPw" placeholder="Vault Password" autocomplete="off">
+<button type="button" class="v-btn" id="vUnlockBtn">🔓 Unlock</button>
+<button type="button" class="v-btn alt" id="vBioUnlock" style="display:none">👆 Touch ID / Face ID diye Unlock</button>
+</div>
+
+<div id="vOpen" style="display:none">
+<div class="v-note">File gulo encrypt hoye online save hoy. Site-e dekha jay na, shudhu download kora jay.</div>
+<button type="button" class="v-btn alt" id="vChoose">📁 Choose File</button>
+<input type="file" id="vFile" multiple style="display:none">
+<div class="v-list" id="vList"></div>
+<div id="vBioRow" style="margin-top:12px"></div>
+</div>
+
+<div class="v-msg" id="vMsg" role="alert"></div>
+</div>
+</div>
+</div>
+
+<div class="excel-modal-overlay" id="custModal">
+<div class="excel-window" style="max-width:640px">
+<div class="excel-ribbon">
+<div class="excel-title"><span class="excel-icon">👥</span><span>Customers</span></div>
+<div class="toolbar-actions">
+<button type="button" class="btn btn-close" id="custCloseBtn">✕ Close</button>
+</div>
+</div>
+<div class="cust-sum" id="custSum"></div>
+<div class="cust-body" id="custList"></div>
+</div>
+</div>
+
 <div class="excel-modal-overlay" id="excelModal">
 <div class="excel-window">
 <div class="excel-ribbon">
@@ -255,7 +383,7 @@ body *{visibility:hidden}
 <div class="toolbar-actions">
 <button type="button" class="btn btn-print" id="printBtn" style="display:none;background:#fff;color:#107c41">🖨️ Print</button>
 <button type="button" class="btn btn-download" id="dlBtn">⬇️ Download Excel (CSV)</button>
-<button type="button" class="btn btn-wp" id="wpOpenBtn1">🖼️ Add Wallpaper</button>
+<button type="button" class="btn btn-wp" id="wpOpenBtn1" style="display:none">🖼️ Add Wallpaper</button>
 <button type="button" class="btn btn-close" id="closeBtn">✕ Close</button>
 </div>
 </div>
@@ -320,6 +448,7 @@ body *{visibility:hidden}
 const TARGET_AMOUNT = 1000000;
 const STORAGE_KEY = 'BUP_EXTRA_INCOME_DB';
 const DEFAULTS = [{ name: "Bonus", amount: 1000 }, { name: "TA / DA", amount: 2000 }];
+const LOGIN_EMAIL = "bup@income.app"; // admin email
 
 function loadData() {
   try {
@@ -331,16 +460,22 @@ function loadData() {
   } catch (e) {}
   return DEFAULTS.map(d => ({ ...d }));
 }
+
 let DATA = [];
 let loaded = false;
+let isAdmin = false;
+let profile = null;
+let auth = null, db = null;
+let registering = false;
 
-function saveData() {}
+// vault state (declared early because closeAllPanels uses it)
+let vKey = null, vRaw = null, vMeta = null, vFiles = [], vTimer = null, vBusy = false, vHasBio = false, vState = "loading";
 
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('en-IN');
 const total = () => DATA.reduce((s, i) => s + i.amount, 0);
 
-// ===== Date helpers (entry add korar somoy aajker date auto) =====
+// ===== Date helpers =====
 function todayISO() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -350,6 +485,10 @@ function fmtDate(s) {
   const p = String(s).split("-");
   const d = new Date(p[0], p[1] - 1, p[2]);
   return isNaN(d) ? "" : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function fmtDateTime(ms) {
+  if (!ms) return "";
+  return new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 // ===== Income charts (Stock graph + Monthly bars) =====
@@ -730,7 +869,9 @@ function openEntry() {
 function closeEntry() { $("entryModal").classList.remove("active"); }
 function closeAllPanels() {
   closeMenu();
-  ["excelModal", "entryModal", "wpModal"].forEach(id => $(id).classList.remove("active"));
+  closeCust();
+  closeVault(true);
+  ["excelModal", "entryModal", "wpModal", "custModal"].forEach(id => $(id).classList.remove("active"));
 }
 
 $("menuEntry").addEventListener("click", openEntry);
@@ -752,80 +893,811 @@ if (typeof claude === "undefined") {
   p.style.display = "";
   p.addEventListener("click", () => window.print());
 }
-updateAllUI();
 
-// ===== Online storage (Firebase) =====
+// ===== Firebase =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCG7l9GHea9DIVUb8XNpoQ5EB6zY7lVPQU",
   authDomain: "bup-income.firebaseapp.com",
   projectId: "bup-income",
   appId: "1:1072103062048:web:eab10b980a2f548d811a45"
 };
-const LOGIN_EMAIL = "bup@income.app";
 
-let auth = null, db = null;
 const setMsg = t => { $("loginMsg").textContent = t; };
+const setRegMsg = t => { $("regMsg").textContent = t; };
 const setSync = t => { $("syncMsg").textContent = t; $("syncMsg2").textContent = t; };
 
+function dataRef() {
+  return isAdmin ? db.collection("income").doc("data") : db.collection("users").doc(auth.currentUser.uid);
+}
+
 async function persist() {
-  if (!db || !loaded) return;
+  if (!db || !loaded || !auth || !auth.currentUser) return;
   setSync("Saving...");
   try {
-    await db.collection("income").doc("data").set({ items: DATA, updated: Date.now() });
+    const payload = { items: DATA, updated: Date.now() };
+    if (isAdmin) await dataRef().set(payload);
+    else await dataRef().update(payload);
     setSync("Saved online ✓");
-  } catch (e) { setSync("Save failed. Internet check korun."); }
+  } catch (e) {
+    if (!isAdmin && e && e.code === "not-found") { forceRemoved(); return; }
+    setSync("Save failed. Internet check korun.");
+  }
 }
 
 async function loadCloud() {
   loaded = false;
   setSync("Loading...");
   try {
-    const snap = await db.collection("income").doc("data").get();
-    if (snap.exists) {
-      const items = snap.data().items || [];
-      DATA = items.filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
+    const snap = await dataRef().get();
+    if (isAdmin) {
+      if (snap.exists) {
+        const items = snap.data().items || [];
+        DATA = items.filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
+      } else {
+        DATA = loadData();
+      }
+      loaded = true;
+      if (!snap.exists) await persist();
     } else {
-      DATA = loadData();
+      if (!snap.exists) return "removed";
+      profile = snap.data();
+      const items = Array.isArray(profile.items) ? profile.items : [];
+      DATA = items.filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
+      loaded = true;
     }
-    loaded = true;
-    if (!snap.exists) await persist();
     setSync("Online ✓");
   } catch (e) {
     setSync("Data load hoyni. Refresh korun.");
   }
+  applyRole();
+  updateAllUI();
+  return "ok";
+}
+
+function applyRole() {
+  $("menuCustomers").style.display = isAdmin ? "" : "none";
+  $("wpOpenBtn2").style.display = isAdmin ? "" : "none";
+  $("wpOpenBtn1").style.display = isAdmin ? "" : "none";
+  $("menuUser").textContent = isAdmin ? "👑 Admin" : "👤 " + (profile && profile.name ? profile.name : "Customer");
+}
+
+// ===== Online status (heartbeat) =====
+let hbTimer = null;
+async function beat(force) {
+  if (isAdmin || !db || !auth || !auth.currentUser) return;
+  const online = force === false ? false : document.visibilityState !== "hidden";
+  try {
+    await db.collection("users").doc(auth.currentUser.uid).update({ online: online, lastSeen: Date.now() });
+  } catch (e) {
+    if (e && e.code === "not-found") forceRemoved();
+  }
+}
+function startHeartbeat() {
+  stopHeartbeat();
+  if (isAdmin) return;
+  beat();
+  hbTimer = setInterval(() => beat(), 30000);
+}
+function stopHeartbeat() { if (hbTimer) { clearInterval(hbTimer); hbTimer = null; } }
+document.addEventListener("visibilitychange", () => { if (hbTimer) beat(); });
+window.addEventListener("pagehide", () => { if (hbTimer) beat(false); });
+
+let removing = false;
+async function forceRemoved() {
+  if (removing || !auth) return;
+  removing = true;
+  stopHeartbeat();
+  try { await auth.signOut(); } catch (e) {}
+  setMsg("Ei account remove kora hoyeche. Admin er sathe jogajog korun.");
+  removing = false;
+}
+
+// ===== Session =====
+async function startSession(u) {
+  isAdmin = (u.email || "").toLowerCase() === LOGIN_EMAIL;
+  profile = null;
+  $("loginBox").style.display = "none";
+  setMsg("");
+  applyRole();
+  const st = await loadCloud();
+  if (st === "removed") { await forceRemoved(); return; }
+  startHeartbeat();
+}
+
+function endSession() {
+  stopHeartbeat();
+  closeAllPanels();
+  $("loginBox").style.display = "flex";
+  showView("login");
+  loaded = false;
+  DATA = [];
+  isAdmin = false;
+  profile = null;
+  vMeta = null;
+  vHasBio = false;
+  applyRole();
   updateAllUI();
 }
 
 if (typeof firebase === "undefined") {
   setMsg("Internet lagbe.");
-} else if (FIREBASE_CONFIG.apiKey.indexOf("PASTE") === 0) {
-  setMsg("Firebase setup baki ache.");
 } else {
   firebase.initializeApp(FIREBASE_CONFIG);
   auth = firebase.auth();
   db = firebase.firestore();
   auth.onAuthStateChanged(u => {
-    if (u) { $("loginBox").style.display = "none"; loadCloud(); }
-    else { closeAllPanels(); $("loginBox").style.display = "flex"; loaded = false; DATA = []; updateAllUI(); }
+    if (registering) return;
+    if (u) startSession(u); else endSession();
   });
 }
 
+// ===== Login / Registration =====
+function showView(v) {
+  $("loginView").style.display = v === "login" ? "" : "none";
+  $("regView").style.display = v === "reg" ? "" : "none";
+}
+$("toRegister").addEventListener("click", () => { setMsg(""); setRegMsg(""); showView("reg"); });
+$("toLogin").addEventListener("click", () => { setMsg(""); setRegMsg(""); showView("login"); });
+$("regDob").max = todayISO();
+
 async function doLogin() {
-  const pw = $("loginPass").value;
   if (!auth) return;
+  const email = $("loginEmail").value.trim().toLowerCase() || LOGIN_EMAIL;
+  const pw = $("loginPass").value;
   if (!pw) { setMsg("Password din."); return; }
   setMsg("Checking...");
   try {
-    await auth.signInWithEmailAndPassword(LOGIN_EMAIL, pw);
+    await auth.signInWithEmailAndPassword(email, pw);
     $("loginPass").value = "";
-    setMsg("");
   } catch (e) {
-    setMsg(e && e.code === "auth/network-request-failed" ? "Internet check korun." : "Password thik noy.");
+    setMsg(e && e.code === "auth/network-request-failed" ? "Internet check korun." : "Email ba Password thik noy.");
   }
 }
 $("loginBtn").addEventListener("click", doLogin);
 $("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
-$("logoutBtn").addEventListener("click", () => { closeMenu(); if (auth) auth.signOut(); });
+$("loginEmail").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function doRegister() {
+  if (!auth || !db) { setRegMsg("Internet lagbe."); return; }
+  const name = $("regName").value.trim();
+  const dob = $("regDob").value;
+  const mobile = $("regMobile").value.trim().replace(/[\s-]/g, "");
+  const email = $("regEmail").value.trim().toLowerCase();
+  const pw = $("regPass").value;
+  const pw2 = $("regPass2").value;
+
+  if (name.length < 2) { setRegMsg("Name din."); return; }
+  if (!dob || pd(dob) > new Date()) { setRegMsg("Thik Birth date din."); return; }
+  if (!/^\+?\d{10,15}$/.test(mobile)) { setRegMsg("Thik Mobile number din."); return; }
+  if (!EMAIL_RE.test(email)) { setRegMsg("Thik Email din."); return; }
+  if (email === LOGIN_EMAIL) { setRegMsg("Ei email use kora jabe na."); return; }
+  if (pw.length < 6) { setRegMsg("Password kom pokkhe 6 character hote hobe."); return; }
+  if (pw !== pw2) { setRegMsg("Password ar Confirm Password mile ni."); return; }
+
+  setRegMsg("Account khola hocche...");
+  registering = true;
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pw);
+    await db.collection("users").doc(cred.user.uid).set({
+      name, dob, mobile, email,
+      items: [],
+      joined: Date.now(),
+      lastSeen: Date.now(),
+      online: true
+    });
+    registering = false;
+    ["regName", "regDob", "regMobile", "regEmail", "regPass", "regPass2"].forEach(id => { $(id).value = ""; });
+    setRegMsg("");
+    await startSession(cred.user);
+  } catch (e) {
+    registering = false;
+    if (auth.currentUser) { try { await auth.currentUser.delete(); } catch (x) {} }
+    const c = e && e.code;
+    setRegMsg(
+      c === "auth/email-already-in-use" ? "Ei email diye already account ache." :
+      c === "auth/invalid-email" ? "Thik Email din." :
+      c === "auth/weak-password" ? "Password aro shokto din." :
+      c === "auth/network-request-failed" ? "Internet check korun." :
+      "Registration hoyni. Firestore Rules check korun."
+    );
+  }
+}
+$("regBtn").addEventListener("click", doRegister);
+$("regPass2").addEventListener("keydown", e => { if (e.key === "Enter") doRegister(); });
+
+async function doLogout() {
+  closeMenu();
+  if (!auth) return;
+  stopHeartbeat();
+  closeVault(true);
+  if (!isAdmin && auth.currentUser) { try { await beat(false); } catch (e) {} }
+  auth.signOut();
+}
+$("logoutBtn").addEventListener("click", doLogout);
+
+// ===== Customers (admin) =====
+let custUnsub = null, custDocs = [], custOpen = new Set(), custTimer = null;
+
+function isOnlineNow(c) { return c.online === true && c.lastSeen && (Date.now() - c.lastSeen) < 90000; }
+
+function cRow(label, value) {
+  const r = mk("div", "cust-row");
+  r.appendChild(mk("span", "", label));
+  r.appendChild(mk("span", "", value));
+  return r;
+}
+
+async function removeCustomer(c) {
+  if (!isAdmin || !db) return;
+  if (!confirm((c.name || "Ei customer") + " ke remove korben? Tar sob data muche jabe.")) return;
+  try {
+    await db.collection("users").doc(c.id).delete();
+    custOpen.delete(c.id);
+  } catch (e) {
+    alert("Remove kora jayni. Internet / Rules check korun.");
+  }
+}
+
+function renderCustomers() {
+  const box = $("custList");
+  box.textContent = "";
+  const list = custDocs.slice().sort((a, b) => {
+    const ao = isOnlineNow(a), bo = isOnlineNow(b);
+    if (ao !== bo) return ao ? -1 : 1;
+    return (b.lastSeen || 0) - (a.lastSeen || 0);
+  });
+  const on = list.filter(isOnlineNow).length;
+  $("custSum").textContent = "Total customer: " + list.length + "  |  Online: " + on;
+  if (!list.length) { box.appendChild(mk("div", "empty", "Ekhono kono customer registration kore ni.")); return; }
+
+  list.forEach(c => {
+    const online = isOnlineNow(c);
+    const items = (Array.isArray(c.items) ? c.items : []).filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
+    const sum = items.reduce((s, i) => s + i.amount, 0);
+
+    const card = mk("div", "cust-card" + (custOpen.has(c.id) ? " open" : ""));
+    const head = mk("div", "cust-head");
+    const av = mk("div", "cust-av", ((c.name || "?").trim().charAt(0) || "?").toUpperCase());
+    av.appendChild(mk("span", "cust-dot" + (online ? " on" : "")));
+    const info = mk("div", "cust-info");
+    info.appendChild(mk("div", "cust-name", c.name || "(No name)"));
+    info.appendChild(mk("div", "cust-status" + (online ? " on" : ""),
+      online ? "● Online now" : (c.lastSeen ? "Last online: " + fmtDateTime(c.lastSeen) : "Kokhono online hoyni")));
+    head.append(av, info, mk("span", "cust-arrow", "▾"));
+    head.addEventListener("click", () => {
+      if (custOpen.has(c.id)) custOpen.delete(c.id); else custOpen.add(c.id);
+      card.classList.toggle("open");
+    });
+
+    const det = mk("div", "cust-det");
+    det.appendChild(cRow("Name", c.name || "-"));
+    det.appendChild(cRow("Birth of Date", fmtDate(c.dob) || "-"));
+    det.appendChild(cRow("Mobile", c.mobile || "-"));
+    det.appendChild(cRow("Email", c.email || "-"));
+    det.appendChild(cRow("Registered", fmtDateTime(c.joined) || "-"));
+    det.appendChild(cRow("Status", online ? "Online" : "Offline"));
+    det.appendChild(cRow("Last online", fmtDateTime(c.lastSeen) || "-"));
+    det.appendChild(cRow("Total income", fmt(sum) + " ৳"));
+    det.appendChild(cRow("Total entries", String(items.length)));
+
+    const il = mk("div", "cust-items");
+    il.appendChild(mk("h4", "", "Entry list"));
+    if (!items.length) il.appendChild(mk("div", "empty", "Kono entry nei."));
+    items.forEach(i => {
+      const r = mk("div", "cust-item");
+      r.appendChild(mk("span", "", i.name + (i.date ? " (" + fmtDate(i.date) + ")" : "")));
+      r.appendChild(mk("strong", "", fmt(i.amount) + " ৳"));
+      il.appendChild(r);
+    });
+    det.appendChild(il);
+
+    const del = mk("button", "cust-del", "🗑️ Remove Customer");
+    del.type = "button";
+    del.addEventListener("click", () => removeCustomer(c));
+    det.appendChild(del);
+
+    card.append(head, det);
+    box.appendChild(card);
+  });
+}
+
+function openCust() {
+  if (!isAdmin || !db) return;
+  closeMenu();
+  $("custModal").classList.add("active");
+  custDocs = [];
+  $("custSum").textContent = "Loading...";
+  $("custList").textContent = "";
+  closeCustListeners();
+  custUnsub = db.collection("users").onSnapshot(snap => {
+    custDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderCustomers();
+  }, () => {
+    $("custSum").textContent = "Load hoyni. Internet o Firestore Rules check korun.";
+  });
+  custTimer = setInterval(renderCustomers, 20000);
+}
+function closeCustListeners() {
+  if (custUnsub) { custUnsub(); custUnsub = null; }
+  if (custTimer) { clearInterval(custTimer); custTimer = null; }
+}
+function closeCust() {
+  closeCustListeners();
+  $("custModal").classList.remove("active");
+}
+$("menuCustomers").addEventListener("click", openCust);
+$("custCloseBtn").addEventListener("click", closeCust);
+$("custModal").addEventListener("click", e => { if (e.target === $("custModal")) closeCust(); });
+
+// ===== Vault (My Documents): client-side AES-256-GCM encryption =====
+const V_MAX = 10 * 1024 * 1024;   // max 10 MB per file
+const V_CHUNK = 450000;           // bytes per Firestore chunk
+const V_ITER = 250000;            // PBKDF2 iterations
+const venc = new TextEncoder(), vdec = new TextDecoder();
+
+function b64e(buf) {
+  const u = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function b64d(str) {
+  const s = atob(str);
+  const u = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return u;
+}
+function rnd(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+
+async function deriveRaw(pw, salt, iter) {
+  const base = await crypto.subtle.importKey("raw", venc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, base, 256));
+}
+function rawToKey(raw) { return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]); }
+async function encBytes(key, bytes) {
+  const iv = rnd(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, bytes));
+  const out = new Uint8Array(12 + ct.length);
+  out.set(iv, 0);
+  out.set(ct, 12);
+  return out;
+}
+async function decBytes(key, bytes) {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12)));
+}
+
+const vUid = () => auth.currentUser.uid;
+const vRef = () => db.collection("users").doc(vUid());
+
+function vSay(t, ok) {
+  const m = $("vMsg");
+  m.textContent = t || "";
+  m.className = "v-msg" + (ok ? " ok" : "");
+}
+function fmtSize(n) {
+  return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B";
+}
+
+// ----- device store (for Touch ID / Face ID) -----
+function devDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("milon_vault_dev", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("k"); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function devGet(k) {
+  try {
+    const d = await devDB();
+    return await new Promise((res, rej) => {
+      const q = d.transaction("k", "readonly").objectStore("k").get(k);
+      q.onsuccess = () => res(q.result || null);
+      q.onerror = () => rej(q.error);
+    });
+  } catch (e) { return null; }
+}
+async function devPut(k, v) {
+  const d = await devDB();
+  await new Promise((res, rej) => {
+    const t = d.transaction("k", "readwrite");
+    t.objectStore("k").put(v, k);
+    t.oncomplete = res;
+    t.onerror = () => rej(t.error);
+  });
+}
+async function devDel(k) {
+  try {
+    const d = await devDB();
+    await new Promise((res, rej) => {
+      const t = d.transaction("k", "readwrite");
+      t.objectStore("k").delete(k);
+      t.oncomplete = res;
+      t.onerror = () => rej(t.error);
+    });
+  } catch (e) {}
+}
+
+// ----- biometric (WebAuthn platform authenticator) -----
+const bioOK = !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext && typeof indexedDB !== "undefined");
+let bioAvail = false;
+if (bioOK && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v => { bioAvail = !!v; if (vState === "open") vRenderBio(); }).catch(() => {});
+}
+
+async function bioEnroll() {
+  if (!vRaw) throw new Error("locked");
+  const uid = vUid();
+  const cred = await navigator.credentials.create({
+    publicKey: {
+      challenge: rnd(32),
+      rp: { name: "Milon Finance Department", id: location.hostname },
+      user: { id: venc.encode(uid), name: auth.currentUser.email || uid, displayName: (profile && profile.name) || "User" },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+      timeout: 60000,
+      attestation: "none"
+    }
+  });
+  const dk = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const wrapped = await encBytes(dk, vRaw);
+  await devPut("bio:" + uid, { cred: cred.rawId, dk: dk, wrapped: wrapped });
+}
+
+async function bioUnlock() {
+  const uid = vUid();
+  const rec = await devGet("bio:" + uid);
+  if (!rec) return false;
+  await navigator.credentials.get({
+    publicKey: {
+      challenge: rnd(32),
+      rpId: location.hostname,
+      allowCredentials: [{ type: "public-key", id: rec.cred, transports: ["internal"] }],
+      userVerification: "required",
+      timeout: 60000
+    }
+  });
+  const raw = await decBytes(rec.dk, rec.wrapped);
+  const key = await rawToKey(raw);
+  try {
+    const t = vdec.decode(await decBytes(key, b64d(vMeta.check)));
+    if (t !== "MFD-VAULT-OK") throw new Error("bad");
+  } catch (e) {
+    await devDel("bio:" + uid);
+    return false;
+  }
+  vRaw = raw;
+  vKey = key;
+  return true;
+}
+
+// ----- vault core -----
+async function vLoadMeta() {
+  const s = await vRef().collection("vaultMeta").doc("main").get();
+  vMeta = s.exists ? s.data() : null;
+}
+
+async function vCreate(pw) {
+  const salt = rnd(16);
+  const raw = await deriveRaw(pw, salt, V_ITER);
+  const key = await rawToKey(raw);
+  const check = await encBytes(key, venc.encode("MFD-VAULT-OK"));
+  const meta = { salt: b64e(salt), check: b64e(check), iter: V_ITER, created: Date.now() };
+  await vRef().collection("vaultMeta").doc("main").set(meta);
+  vMeta = meta;
+  vRaw = raw;
+  vKey = key;
+}
+
+async function vUnlockPw(pw) {
+  try {
+    const raw = await deriveRaw(pw, b64d(vMeta.salt), vMeta.iter || V_ITER);
+    const key = await rawToKey(raw);
+    const t = vdec.decode(await decBytes(key, b64d(vMeta.check)));
+    if (t !== "MFD-VAULT-OK") return false;
+    vRaw = raw;
+    vKey = key;
+    return true;
+  } catch (e) { return false; }
+}
+
+function vLock() {
+  vKey = null;
+  vRaw = null;
+  vFiles = [];
+  clearTimeout(vTimer);
+  vTimer = null;
+}
+
+function vTouch() {
+  clearTimeout(vTimer);
+  if (!vKey) return;
+  vTimer = setTimeout(() => {
+    if (vBusy) { vTouch(); return; }
+    vLock();
+    if ($("vaultModal").classList.contains("active")) { vSet("locked"); vSay("Idle thakar jonno auto lock hoyeche."); }
+  }, 300000);
+}
+
+async function vLoadFiles() {
+  const key = vKey;
+  const snap = await vRef().collection("vaultFiles").orderBy("added", "desc").get();
+  const out = [];
+  for (const d of snap.docs) {
+    const x = d.data();
+    try {
+      const j = JSON.parse(vdec.decode(await decBytes(key, b64d(x.info))));
+      out.push({ id: d.id, name: j.n, type: j.t, size: j.s, added: x.added, chunks: x.chunks });
+    } catch (e) {}
+  }
+  vFiles = out;
+}
+
+async function vUpload(files) {
+  if (!vKey || vBusy || !files.length) return;
+  const key = vKey;
+  vBusy = true;
+  let ok = 0, bad = 0, big = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (f.size > V_MAX) { big++; continue; }
+    try {
+      vSay("Encrypting " + (i + 1) + "/" + files.length + ": " + f.name);
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const ct = await encBytes(key, buf);
+      const info = await encBytes(key, venc.encode(JSON.stringify({ n: f.name, t: f.type || "application/octet-stream", s: f.size })));
+      const fileRef = vRef().collection("vaultFiles").doc();
+      const n = Math.ceil(ct.length / V_CHUNK);
+      for (let c = 0; c < n; c++) {
+        vSay("Uploading " + (i + 1) + "/" + files.length + " (" + (c + 1) + "/" + n + "): " + f.name);
+        await fileRef.collection("chunks").doc(String(c).padStart(4, "0")).set({ n: c, d: b64e(ct.subarray(c * V_CHUNK, (c + 1) * V_CHUNK)) });
+      }
+      await fileRef.set({ info: b64e(info), chunks: n, size: ct.length, added: Date.now() });
+      ok++;
+    } catch (e) { bad++; }
+  }
+  vBusy = false;
+  if (vKey) {
+    try { await vLoadFiles(); } catch (e) {}
+    vRenderList();
+    vTouch();
+  }
+  let m = ok + " ta file encrypt hoye save hoyeche.";
+  if (big) m += " " + big + " ta 10 MB er beshi.";
+  if (bad) m += " " + bad + " ta hoyni (internet / Rules check korun).";
+  vSay(m, !bad && !big);
+}
+
+async function vDownload(f) {
+  if (vBusy || !vKey) return;
+  const key = vKey;
+  vBusy = true;
+  vSay("Download & decrypt hocche...");
+  try {
+    const snap = await vRef().collection("vaultFiles").doc(f.id).collection("chunks").orderBy("n").get();
+    if (snap.size !== f.chunks) throw new Error("incomplete");
+    const parts = snap.docs.map(d => b64d(d.data().d));
+    let len = 0;
+    parts.forEach(p => { len += p.length; });
+    const all = new Uint8Array(len);
+    let off = 0;
+    parts.forEach(p => { all.set(p, off); off += p.length; });
+    const plain = await decBytes(key, all);
+    const url = URL.createObjectURL(new Blob([plain], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = f.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    vSay("Download shuru hoyeche.", true);
+  } catch (e) {
+    vSay("Download hoyni. Internet check korun.");
+  }
+  vBusy = false;
+  vTouch();
+}
+
+async function vDelete(f) {
+  if (vBusy || !vKey) return;
+  if (!confirm(f.name + " muche felben?")) return;
+  vBusy = true;
+  vSay("Deleting...");
+  try {
+    const fileRef = vRef().collection("vaultFiles").doc(f.id);
+    const snap = await fileRef.collection("chunks").get();
+    for (const d of snap.docs) await d.ref.delete();
+    await fileRef.delete();
+    vFiles = vFiles.filter(x => x.id !== f.id);
+    vRenderList();
+    vSay("Delete hoyeche.", true);
+  } catch (e) {
+    vSay("Delete kora jayni. Internet / Rules check korun.");
+  }
+  vBusy = false;
+  vTouch();
+}
+
+// ----- vault UI -----
+function vSet(s) {
+  vState = s;
+  $("vLoading").style.display = s === "loading" ? "" : "none";
+  $("vSetup").style.display = s === "setup" ? "" : "none";
+  $("vLocked").style.display = s === "locked" ? "" : "none";
+  $("vOpen").style.display = s === "open" ? "" : "none";
+  $("vLockBtn").style.display = s === "open" ? "" : "none";
+  $("vBioUnlock").style.display = (s === "locked" && vHasBio && bioOK) ? "" : "none";
+  if (s === "open") { vRenderList(); vRenderBio(); }
+  if (s === "locked") setTimeout(() => $("vPw").focus(), 60);
+}
+
+function vRenderList() {
+  const box = $("vList");
+  box.textContent = "";
+  if (!vFiles.length) {
+    box.appendChild(mk("div", "empty", "Kono file nei. Choose File e chap diye file din."));
+    return;
+  }
+  vFiles.forEach(f => {
+    const row = mk("div", "v-file");
+    const info = mk("div", "v-fi");
+    info.appendChild(mk("div", "v-fn", f.name));
+    info.appendChild(mk("div", "v-fm", fmtSize(f.size) + " · " + fmtDateTime(f.added)));
+    const dl = mk("button", "v-fb", "⬇️ Download");
+    dl.type = "button";
+    dl.addEventListener("click", () => vDownload(f));
+    const del = mk("button", "v-fb del", "🗑️");
+    del.type = "button";
+    del.setAttribute("aria-label", "Delete");
+    del.addEventListener("click", () => vDelete(f));
+    row.append(info, dl, del);
+    box.appendChild(row);
+  });
+}
+
+function vRenderBio() {
+  const row = $("vBioRow");
+  row.textContent = "";
+  if (!bioOK) {
+    row.appendChild(mk("div", "v-note", "Touch ID / Face ID er jonno https site lagbe, ar browser support korte hobe."));
+    return;
+  }
+  if (vHasBio) {
+    const b = mk("button", "v-btn ghost", "👆 Ei device e Touch ID / Face ID bondho korun");
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      await devDel("bio:" + vUid());
+      vHasBio = false;
+      vRenderBio();
+      vSay("Touch ID / Face ID bondho hoyeche.", true);
+      vTouch();
+    });
+    row.appendChild(b);
+  } else if (bioAvail) {
+    const b = mk("button", "v-btn ghost", "👆 Touch ID / Face ID chalu korun");
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      vSay("Touch ID / Face ID verify korun...");
+      try {
+        await bioEnroll();
+        vHasBio = true;
+        vRenderBio();
+        vSay("Touch ID / Face ID chalu hoyeche.", true);
+      } catch (e) {
+        vSay("Chalu kora jayni. Device e fingerprint / face lock set thaka lagbe.");
+      }
+      vTouch();
+    });
+    row.appendChild(b);
+  } else {
+    row.appendChild(mk("div", "v-note", "Ei device e fingerprint / face lock paoa jayni."));
+  }
+}
+
+async function openVault() {
+  closeMenu();
+  vSay("");
+  $("vaultModal").classList.add("active");
+  vSet("loading");
+  if (!window.crypto || !crypto.subtle) {
+    $("vLoading").textContent = "Encryption er jonno https site lagbe.";
+    return;
+  }
+  $("vLoading").textContent = "Loading...";
+  try {
+    await vLoadMeta();
+    vHasBio = !!(await devGet("bio:" + vUid()));
+    vSet(vMeta ? "locked" : "setup");
+  } catch (e) {
+    $("vLoading").textContent = "Load hoyni. Internet o Firestore Rules check korun.";
+  }
+}
+
+function closeVault(force) {
+  if (vBusy && !force) { vSay("Kaj cholche, ektu opekkha korun."); return; }
+  vLock();
+  vSay("");
+  $("vPw").value = "";
+  $("vNewPw").value = "";
+  $("vNewPw2").value = "";
+  $("vaultModal").classList.remove("active");
+}
+
+async function vEnter() {
+  vSay("Loading files...");
+  try {
+    await vLoadFiles();
+    vSay("");
+    vSet("open");
+    vTouch();
+  } catch (e) {
+    vLock();
+    vSet("locked");
+    vSay("File list load hoyni. Internet check korun.");
+  }
+}
+
+async function vDoUnlock() {
+  const pw = $("vPw").value;
+  if (!pw) { vSay("Vault password din."); return; }
+  vSay("Checking...");
+  const ok = await vUnlockPw(pw);
+  if (!ok) { vSay("Vault password thik noy."); return; }
+  $("vPw").value = "";
+  await vEnter();
+}
+
+$("menuVault").addEventListener("click", openVault);
+$("vCloseBtn").addEventListener("click", () => closeVault(false));
+$("vaultModal").addEventListener("click", e => { if (e.target === $("vaultModal")) closeVault(false); });
+$("vaultModal").addEventListener("pointerdown", vTouch);
+$("vaultModal").addEventListener("keydown", vTouch);
+$("vLockBtn").addEventListener("click", () => { if (vBusy) return; vLock(); vSet("locked"); vSay(""); });
+$("vUnlockBtn").addEventListener("click", vDoUnlock);
+$("vPw").addEventListener("keydown", e => { if (e.key === "Enter") vDoUnlock(); });
+
+$("vCreateBtn").addEventListener("click", async () => {
+  const p1 = $("vNewPw").value, p2 = $("vNewPw2").value;
+  if (p1.length < 8) { vSay("Password kom pokkhe 8 character din."); return; }
+  if (p1 !== p2) { vSay("Dui password mile ni."); return; }
+  vSay("Toiri hocche...");
+  try {
+    await vCreate(p1);
+    $("vNewPw").value = "";
+    $("vNewPw2").value = "";
+    vFiles = [];
+    vSet("open");
+    vSay("Vault toiri hoyeche.", true);
+    vTouch();
+  } catch (e) {
+    vSay("Vault toiri hoyni. Firestore Rules check korun.");
+  }
+});
+
+$("vBioUnlock").addEventListener("click", async () => {
+  vSay("Touch ID / Face ID verify korun...");
+  try {
+    const ok = await bioUnlock();
+    if (!ok) {
+      vHasBio = false;
+      vSet("locked");
+      vSay("Biometric data pawa jayni. Password diye unlock korun.");
+      return;
+    }
+    await vEnter();
+  } catch (e) {
+    vSay("Biometric verify hoyni. Password diye unlock korun.");
+  }
+});
+
+$("vChoose").addEventListener("click", () => { if (vKey && !vBusy) $("vFile").click(); });
+$("vFile").addEventListener("change", e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  vUpload(files);
+});
 
 // ===== Wallpapers (online in Firestore + local cache for fast login screen) =====
 let wpList = [], sliderTimer = null, wpCloudOK = null, wpKey = "";
@@ -906,7 +1778,6 @@ async function findFaces(img) {
   } catch (e) { return []; }
 }
 
-// Auto crop: face ke middle e rekhe 16:9 crop, 1024x576, Firestore er jonno choto
 function cropImage(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file);
@@ -1001,7 +1872,7 @@ function renderWpGrid() {
     b.type = "button";
     b.textContent = "Remove";
     b.addEventListener("click", async () => {
-      if (!db || !auth || !auth.currentUser) { wpSay("Remove korte login thakte hobe."); return; }
+      if (!isAdmin || !db || !auth || !auth.currentUser) { wpSay("Remove korte Admin login lagbe."); return; }
       wpSay("Removing...");
       try {
         await db.collection("wallpapers").doc(w.id).delete();
@@ -1038,6 +1909,7 @@ function wpSay(t) {
 }
 
 async function openWp() {
+  if (!isAdmin) return;
   closeMenu();
   wpSay("");
   $("wpModal").classList.add("active");
@@ -1055,7 +1927,7 @@ $("wpFile").addEventListener("change", async e => {
   const files = Array.from(e.target.files || []);
   e.target.value = "";
   if (!files.length) return;
-  if (!db || !auth || !auth.currentUser) { wpSay("Online upload er jonno login thakte hobe."); return; }
+  if (!isAdmin || !db || !auth || !auth.currentUser) { wpSay("Wallpaper upload er jonno Admin login lagbe."); return; }
   let ok = 0, bad = 0;
   for (let i = 0; i < files.length; i++) {
     wpSay("Detecting face & uploading " + (i + 1) + "/" + files.length + "...");
@@ -1069,6 +1941,7 @@ $("wpFile").addEventListener("change", async e => {
   wpSay(ok + " ta wallpaper online upload hoyeche." + (bad ? " " + bad + " ta hoyni (Rules / internet check korun)." : ""));
 });
 
+updateAllUI();
 wpRefresh();
 </script>
 </body>

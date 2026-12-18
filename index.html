@@ -2673,6 +2673,7 @@ wpRefresh();
 .d-mini .d-in{padding:8px;gap:1px}
 .d-mini .d-in b{font-size:1rem}
 .d-mini .d-in small{font-size:.66rem}
+.d-arrow{color:#047857;font-size:1.1rem;font-weight:800;line-height:1}
 .d-body{padding:16px}
 .d-stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.86rem;margin-bottom:10px}
 .d-stat span{background:#f1f5f9;border-radius:8px;padding:6px 10px;font-weight:600}
@@ -2748,7 +2749,8 @@ wpRefresh();
     return { list, tot, paid, rem: Math.max(tot - paid, 0) };
   }
 
-  // Main page e shudhu ekta TOTAL CREDIT circle. Tar bhitore: Credit / Card / Loan, tar bhitore entry gulo.
+  // Main page: upor theke niche dhape dhape
+  //   TOTAL CREDIT -> ALL CREDIT -> (entry suto circle) -> ALL CREDIT CARD -> (entry) -> ALL LOAN -> (entry)
   function drawDebts() {
     box.textContent = "";
     const gt = TYPES.reduce((a, t) => { const x = sumOf(t.k); a.tot += x.tot; a.paid += x.paid; a.rem += x.rem; a.n += x.list.length; return a; }, { tot: 0, paid: 0, rem: 0, n: 0 });
@@ -2766,6 +2768,48 @@ wpRefresh();
     big.appendChild(bin);
     big.addEventListener("click", openCred);
     box.appendChild(big);
+
+    TYPES.forEach(t => {
+      const x = sumOf(t.k);
+      const pct = x.tot > 0 ? Math.min(x.paid / x.tot * 100, 100) : 0;
+      const sec = mk("div", "d-sec");
+      box.appendChild(mk("div", "d-arrow", "▼"));
+
+      const mid = mk("button", "d-ring");
+      mid.type = "button";
+      mid.setAttribute("aria-label", "All " + t.n);
+      mid.style.width = mid.style.height = "190px";
+      mid.style.background = x.tot > 0 ? "conic-gradient(#22c55e 0% " + pct + "%," + t.c + " " + pct + "% 100%)" : "#e2e8f0";
+      const mi = mk("div", "d-in");
+      mi.appendChild(mk("small", "d-tt", t.i + " ALL " + t.n.toUpperCase()));
+      mi.appendChild(mk("b", x.rem > 0 ? "d-due" : "d-ok", fmt(x.rem) + " ৳"));
+      mi.appendChild(mk("small", "", x.list.length + " entry"));
+      mid.appendChild(mi);
+      mid.addEventListener("click", () => openList(t.k));
+      sec.appendChild(mid);
+
+      if (x.list.length) {
+        const g = mk("div", "d-grid");
+        x.list.forEach(d => {
+          const p = paidOf(d), rem = Math.max(d.amount - p, 0);
+          const dp = Math.min(p / d.amount * 100, 100);
+          const b = mk("button", "d-mini");
+          b.type = "button";
+          b.setAttribute("aria-label", d.name);
+          b.style.width = b.style.height = "118px";
+          b.style.background = "conic-gradient(#22c55e 0% " + dp + "%," + t.c + " " + dp + "% 100%)";
+          const inn = mk("div", "d-in");
+          inn.appendChild(mk("small", "d-nm", d.name));
+          inn.appendChild(mk("b", rem > 0 ? "d-due" : "d-ok", rem > 0 ? fmt(rem) + " ৳" : "✓ Paid"));
+          inn.appendChild(mk("small", "", "of " + fmt(d.amount) + " ৳"));
+          b.appendChild(inn);
+          b.addEventListener("click", () => openDebt(d.id));
+          g.appendChild(b);
+        });
+        sec.appendChild(g);
+      }
+      box.appendChild(sec);
+    });
   }
 
   // ---- Dhap 1: TOTAL CREDIT (ALL CREDIT / ALL CREDIT CARD / ALL LOAN) ----
@@ -2791,8 +2835,6 @@ wpRefresh();
       b.addEventListener("click", () => openList(t.k));
       g.appendChild(b);
     });
-    cs.top.appendChild(g);
-    cs.top.appendChild(mk("div", "empty", "Circle e tap korle bhitore entry gulo dekhben."));
 
     const heads = ["Type", "Description / Date", "Total (৳)", "Paid (৳)", "Baki (৳)"];
     const rows = [];

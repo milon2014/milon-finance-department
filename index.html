@@ -557,6 +557,8 @@ function cleanDebts(a) {
       type: d.type || "credit",
       name: d.name,
       amount: d.amount,
+      principal: typeof d.principal === "number" ? d.principal : d.amount,
+      interest: typeof d.interest === "number" ? d.interest : 0,
       date: d.date || todayISO(),
       pays: (Array.isArray(d.pays) ? d.pays : []).filter(p => p && typeof p.a === "number" && p.a > 0).map(p => ({ a: p.a, d: p.d || todayISO() }))
     }));
@@ -2558,20 +2560,38 @@ wpRefresh();
     }
     if (!loaded) { $("formMsg").textContent = "Data load hoyni, page refresh korun."; return true; }
     $("formMsg").textContent = "";
+    const iv = parseFloat($("newInt").value);
+    if ($("newInt").value.trim() !== "" && (isNaN(iv) || iv < 0)) { $("formMsg").textContent = "Thik Interest din."; return true; }
+    const interest = isNaN(iv) ? 0 : Math.round((($("newIntT").value === "p") ? amount * iv / 100 : iv) * 100) / 100;
     DEBTS.push({
       id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       type: v.slice(2),
       name: name,
-      amount: amount,
+      amount: amount + interest,
+      principal: amount,
+      interest: interest,
       date: todayISO(),
       pays: []
     });
     $("newDescription").value = "";
     $("newAmount").value = "";
+    $("newInt").value = "";
     updateAllUI();
     persist();
     return true;
   };
+
+  // ---- Entry form e Interest option (shudhu Credit / Loan / Card select korle dekhabe) ----
+  const ni = document.createElement("input");
+  ni.type = "number"; ni.id = "newInt"; ni.placeholder = "Interest (optional)"; ni.setAttribute("inputmode", "decimal");
+  const nt = document.createElement("select");
+  nt.id = "newIntT"; nt.setAttribute("aria-label", "Interest type");
+  [["p", "% (percent)"], ["t", "৳ (taka)"]].forEach(o => { const op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; nt.appendChild(op); });
+  $("newAmount").parentNode.insertBefore(ni, $("addBtn"));
+  $("newAmount").parentNode.insertBefore(nt, $("addBtn"));
+  function togInt() { const on = $("newCat").value.indexOf("d_") === 0; ni.style.display = nt.style.display = on ? "" : "none"; }
+  $("newCat").addEventListener("change", togInt);
+  togInt();
 
   // ---- Debt circles (entry er niche niche) ----
   const box = document.createElement("section");
@@ -2681,6 +2701,10 @@ wpRefresh();
     '<div id="dPayRow" class="input-group">' +
     '<input type="number" id="dAmt" placeholder="Payment amount (৳)" inputmode="decimal">' +
     '<button type="button" id="dPayBtn">Pay</button></div>' +
+    '<div id="dIntRow" class="input-group">' +
+    '<input type="number" id="dIntV" placeholder="Interest add korun" inputmode="decimal">' +
+    '<select id="dIntT" aria-label="Interest type"><option value="p">% (percent)</option><option value="t">৳ (taka)</option></select>' +
+    '<button type="button" id="dIntBtn">+ Interest</button></div>' +
     '<div class="form-msg" id="dMsg" role="alert"></div>' +
     '<div class="d-hist" id="dHist"></div>' +
     '<button type="button" class="d-delbtn" id="dDel">🗑️ Ei entry muche felun</button>' +
@@ -2698,12 +2722,13 @@ wpRefresh();
     $("dTitle").textContent = t.i + " " + t.n + ": " + d.name;
     const st = $("dStat");
     st.textContent = "";
-    [["Total", d.amount], ["Paid", p], ["Baki", rem]].forEach(x => {
+    (d.interest > 0 ? [["Total", d.amount], ["Interest", d.interest], ["Paid", p], ["Baki", rem]] : [["Total", d.amount], ["Paid", p], ["Baki", rem]]).forEach(x => {
       const s = mk("span", "", x[0] + ": ");
       s.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
       st.appendChild(s);
     });
     $("dPayRow").style.display = rem > 0 ? "" : "none";
+    $("dIntRow").style.display = rem > 0 ? "" : "none";
 
     const h = $("dHist");
     h.textContent = "";
@@ -2713,7 +2738,7 @@ wpRefresh();
     hr.append(cell("td", "SL", "", "text-align:center"), cell("td", "Date"), cell("td", "Payment", "", "text-align:right"));
     tb.appendChild(hr);
     const first = mk("tr");
-    first.append(cell("td", "-", "", "text-align:center"), cell("td", fmtDate(d.date) + " (Entry)"), cell("td", fmt(d.amount) + " ৳ due", "amount-cell"));
+    first.append(cell("td", "-", "", "text-align:center"), cell("td", fmtDate(d.date) + " (Entry" + (d.interest > 0 ? ": " + fmt(d.principal) + " + " + fmt(d.interest) + " interest" : "") + ")"), cell("td", fmt(d.amount) + " ৳ due", "amount-cell"));
     tb.appendChild(first);
     d.pays.forEach((x, i) => {
       const r = mk("tr");
@@ -2749,6 +2774,22 @@ wpRefresh();
   }
 
   $("dPayBtn").addEventListener("click", doPay);
+  function doInt() {
+    const d = find();
+    if (!d || !loaded) return;
+    const v = parseFloat($("dIntV").value);
+    if (isNaN(v) || v <= 0) { $("dMsg").textContent = "Thik Interest din."; return; }
+    const base = typeof d.principal === "number" ? d.principal : d.amount;
+    const add = Math.round((($("dIntT").value === "p") ? base * v / 100 : v) * 100) / 100;
+    if (typeof d.principal !== "number") d.principal = d.amount;
+    d.interest = Math.round(((d.interest || 0) + add) * 100) / 100;
+    d.amount = Math.round((d.amount + add) * 100) / 100;
+    $("dMsg").textContent = "";
+    $("dIntV").value = "";
+    updateAllUI();
+    persist();
+  }
+  $("dIntBtn").addEventListener("click", doInt);
   $("dAmt").addEventListener("keydown", e => { if (e.key === "Enter") doPay(); });
   $("dClose").addEventListener("click", closeDebt);
   ov.addEventListener("click", e => { if (e.target === ov) closeDebt(); });

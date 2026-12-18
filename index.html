@@ -2682,11 +2682,6 @@ wpRefresh();
 .d-stat span{background:#f1f5f9;border-radius:8px;padding:6px 10px;font-weight:600}
 .d-stat b{color:#064e3b}
 .d-hist{margin-top:10px;border-top:1px solid #e2e8f0;max-height:34vh;overflow-y:auto}
-.d-addbtn{padding:9px 20px;border-radius:999px;border:2px solid;background:#fff;font-weight:800;font-size:.9rem;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(2,44,34,.15)}
-.d-addbtn:active{transform:scale(.96)}
-.l-addform{background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px;margin-bottom:12px}
-.l-addtt{font-weight:800;color:#064e3b;font-size:.9rem;margin-bottom:8px}
-.l-addform select{padding:9px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:.9rem;font-family:inherit;background:#fff}
 .d-delbtn{margin-top:14px;width:100%;padding:9px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
 
@@ -2700,36 +2695,56 @@ wpRefresh();
   const tOf = k => TYPES.find(t => t.k === k) || TYPES[0];
   const paidOf = d => d.pays.reduce((s, p) => s + p.a, 0);
 
+  // ---- Nam onujayi grouping (All Debit er moto) ----
+  const keyOf = n => String(n).trim().toLowerCase();
+  const entriesOf = (k, n) => DEBTS.filter(d => d.type === k && keyOf(d.name) === keyOf(n));
+  const namesOf = k => {
+    const seen = {}, out = [];
+    DEBTS.forEach(d => { if (d.type !== k) return; const q = keyOf(d.name); if (!seen[q]) { seen[q] = 1; out.push(d.name); } });
+    return out;
+  };
+  const aggOf = (k, n) => {
+    const list = entriesOf(k, n);
+    const tot = list.reduce((s, d) => s + d.amount, 0);
+    const paid = list.reduce((s, d) => s + paidOf(d), 0);
+    const intr = list.reduce((s, d) => s + (d.interest || 0), 0);
+    return { list, tot, paid, intr, rem: Math.max(tot - paid, 0) };
+  };
+
   // ---- Entry add: Credit / Loan / Credit Card hole DEBTS e jabe, balance e jog hobe na ----
-  window.__debtAdd = function () {
-    const v = $("newCat").value;
-    if (v.indexOf("d_") !== 0) return false;
-    const name = $("newDescription").value.trim();
-    const amount = parseFloat($("newAmount").value);
-    if (!name || isNaN(amount) || amount <= 0) {
-      $("formMsg").textContent = "Please enter a valid description and amount.";
-      return true;
-    }
-    if (!loaded) { $("formMsg").textContent = "Data load hoyni, page refresh korun."; return true; }
-    $("formMsg").textContent = "";
-    const iv = parseFloat($("newInt").value);
-    if ($("newInt").value.trim() !== "" && (isNaN(iv) || iv < 0)) { $("formMsg").textContent = "Thik Interest din."; return true; }
-    const interest = isNaN(iv) ? 0 : Math.round((($("newIntT").value === "p") ? amount * iv / 100 : iv) * 100) / 100;
+  function addDebtEntry(type, name, amount, intRaw, intType, msg) {
+    name = String(name).trim();
+    if (!name || isNaN(amount) || amount <= 0) { msg.textContent = "Please enter a valid description and amount."; return false; }
+    if (!loaded) { msg.textContent = "Data load hoyni, page refresh korun."; return false; }
+    const raw = String(intRaw).trim();
+    const iv = parseFloat(raw);
+    if (raw !== "" && (isNaN(iv) || iv < 0)) { msg.textContent = "Thik Interest din."; return false; }
+    msg.textContent = "";
+    const interest = isNaN(iv) ? 0 : Math.round(((intType === "p") ? amount * iv / 100 : iv) * 100) / 100;
+    const exist = namesOf(type).find(x => keyOf(x) === keyOf(name));
     DEBTS.push({
       id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      type: v.slice(2),
-      name: name,
+      type: type,
+      name: exist || name,
       amount: amount + interest,
       principal: amount,
       interest: interest,
       date: todayISO(),
       pays: []
     });
-    $("newDescription").value = "";
-    $("newAmount").value = "";
-    $("newInt").value = "";
     updateAllUI();
     persist();
+    return true;
+  }
+
+  window.__debtAdd = function () {
+    const v = $("newCat").value;
+    if (v.indexOf("d_") !== 0) return false;
+    if (addDebtEntry(v.slice(2), $("newDescription").value, parseFloat($("newAmount").value), $("newInt").value, $("newIntT").value, $("formMsg"))) {
+      $("newDescription").value = "";
+      $("newAmount").value = "";
+      $("newInt").value = "";
+    }
     return true;
   };
 
@@ -2795,29 +2810,24 @@ wpRefresh();
       mid.appendChild(mi);
       mid.addEventListener("click", () => openList(t.k));
       sec.appendChild(mid);
-      const addb = mk("button", "d-addbtn", "＋ Add " + t.n + " Entry");
-      addb.type = "button";
-      addb.style.borderColor = t.c;
-      addb.style.color = t.c;
-      addb.addEventListener("click", () => openList(t.k, true));
-      sec.appendChild(addb);
 
-      if (x.list.length) {
+      const nms = namesOf(t.k);
+      if (nms.length) {
         const g = mk("div", "d-grid");
-        x.list.forEach(d => {
-          const p = paidOf(d), rem = Math.max(d.amount - p, 0);
-          const dp = Math.min(p / d.amount * 100, 100);
+        nms.forEach(n => {
+          const y = aggOf(t.k, n);
+          const dp = y.tot > 0 ? Math.min(y.paid / y.tot * 100, 100) : 0;
           const b = mk("button", "d-mini");
           b.type = "button";
-          b.setAttribute("aria-label", d.name);
+          b.setAttribute("aria-label", n);
           b.style.width = b.style.height = "118px";
           b.style.background = "conic-gradient(#22c55e 0% " + dp + "%," + t.c + " " + dp + "% 100%)";
           const inn = mk("div", "d-in");
-          inn.appendChild(mk("small", "d-nm", d.name));
-          inn.appendChild(mk("b", rem > 0 ? "d-due" : "d-ok", rem > 0 ? fmt(rem) + " ৳" : "✓ Paid"));
-          inn.appendChild(mk("small", "", "of " + fmt(d.amount) + " ৳"));
+          inn.appendChild(mk("small", "d-nm", n));
+          inn.appendChild(mk("b", y.rem > 0 ? "d-due" : "d-ok", y.rem > 0 ? fmt(y.rem) + " ৳" : "✓ Paid"));
+          inn.appendChild(mk("small", "", "of " + fmt(y.tot) + " ৳"));
           b.appendChild(inn);
-          b.addEventListener("click", () => openDebt(d.id));
+          b.addEventListener("click", () => openName(t.k, n));
           g.appendChild(b);
         });
         sec.appendChild(g);
@@ -2866,96 +2876,72 @@ wpRefresh();
   }
   function openCred() { renderCred(); cs.open(); }
 
-  // ---- Dhap 2: ALL CREDIT / ALL CREDIT CARD / ALL LOAN er entry (suto circle) ----
+  // ---- Dhap 2: ALL CREDIT / ALL CREDIT CARD / ALL LOAN (nam likhe entry + nam er sub circle, All Debit er moto) ----
+  const dl = document.createElement("datalist");
+  dl.id = "debtNames";
+  document.body.appendChild(dl);
+  function fillNames() {
+    dl.textContent = "";
+    if (!curType) return;
+    namesOf(curType).forEach(n => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+  }
+
   const ls = mkSheet("lModal", "৳", 640);
   let curType = null;
   ls.onClose = () => { curType = null; };
-  // ---- ALL CREDIT / CARD / LOAN er vitore e bar bar entry add korar form ----
-  const lForm = mk("div", "l-addform");
-  lForm.innerHTML =
-    '<div class="l-addtt" id="lAddTt"></div>' +
-    '<div class="input-group">' +
-    '<input type="text" id="lName" placeholder="Description" maxlength="60">' +
-    '<input type="number" id="lAmt" placeholder="Amount (৳)" inputmode="decimal">' +
-    '<input type="number" id="lInt" placeholder="Interest (optional)" inputmode="decimal">' +
-    '<select id="lIntT" aria-label="Interest type"><option value="p">% (percent)</option><option value="t">৳ (taka)</option></select>' +
-    '<button type="button" id="lAddBtn">+ Add</button></div>' +
-    '<div class="form-msg" id="lMsg" role="alert"></div>';
-  const lDyn = mk("div", "");
-  ls.top.appendChild(lForm);
-  ls.top.appendChild(lDyn);
-
-  function addFromList() {
-    if (!curType) return;
-    const name = $("lName").value.trim();
-    const amount = parseFloat($("lAmt").value);
-    if (!name || isNaN(amount) || amount <= 0) { $("lMsg").style.color = ""; $("lMsg").textContent = "Please enter a valid description and amount."; return; }
-    if (!loaded) { $("lMsg").style.color = ""; $("lMsg").textContent = "Data load hoyni, page refresh korun."; return; }
-    const raw = $("lInt").value.trim();
-    const iv = parseFloat(raw);
-    if (raw !== "" && (isNaN(iv) || iv < 0)) { $("lMsg").style.color = ""; $("lMsg").textContent = "Thik Interest din."; return; }
-    const interest = isNaN(iv) ? 0 : Math.round((($("lIntT").value === "p") ? amount * iv / 100 : iv) * 100) / 100;
-    DEBTS.push({
-      id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      type: curType,
-      name: name,
-      amount: amount + interest,
-      principal: amount,
-      interest: interest,
-      date: todayISO(),
-      pays: []
-    });
-    $("lName").value = ""; $("lAmt").value = ""; $("lInt").value = "";
-    updateAllUI();
-    persist();
-    $("lMsg").style.color = "#047857";
-    $("lMsg").textContent = "✓ \"" + name + "\" add hoyeche. Aro entry din.";
-    $("lName").focus();
-  }
-  $("lAddBtn").addEventListener("click", addFromList);
-  ["lName", "lAmt", "lInt"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") addFromList(); }));
+  ls.top.innerHTML =
+    '<div class="input-group fam-form">' +
+    '<input type="text" id="cName" list="debtNames" placeholder="Nam / Description" autocomplete="off">' +
+    '<input type="number" id="cAmt" placeholder="Amount (৳)" inputmode="decimal">' +
+    '<input type="number" id="cInt" placeholder="Interest (optional)" inputmode="decimal">' +
+    '<select id="cIntT" aria-label="Interest type"><option value="p">% (percent)</option><option value="t">৳ (taka)</option></select>' +
+    '<button type="button" id="cAdd">Add</button></div>' +
+    '<div class="form-msg" id="cMsg" role="alert"></div>' +
+    '<div class="d-stat" id="cStat"></div>' +
+    '<div class="d-grid" id="cGrid"></div>' +
+    '<div class="empty" id="cHint"></div>';
 
   function renderList() {
     if (!curType) return;
+    fillNames();
     const t = tOf(curType), x = sumOf(curType);
-    $("lAddTt").textContent = "➕ Notun " + t.n + " entry (bar bar add kora jabe)";
     const nm = "ALL " + t.n.toUpperCase();
     ls.title.textContent = t.i + " " + nm;
     ls.head.textContent = nm;
     ls.tab.textContent = "Sheet1: " + nm;
-    lDyn.textContent = "";
-    const st = mk("div", "d-stat");
+    $("cAdd").textContent = "Add " + t.n;
+    const st = $("cStat");
+    st.textContent = "";
     [["Total", x.tot], ["Paid", x.paid], ["Baki", x.rem]].forEach(y => {
       const sp = mk("span", "", y[0] + ": ");
       sp.appendChild(mk("b", "", fmt(y[1]) + " ৳"));
       st.appendChild(sp);
     });
-    lDyn.appendChild(st);
-    const g = mk("div", "d-grid");
-    x.list.forEach(d => {
-      const p = paidOf(d), rem = Math.max(d.amount - p, 0);
-      const pct = Math.min(p / d.amount * 100, 100);
+    const g = $("cGrid");
+    g.textContent = "";
+    namesOf(curType).forEach(n => {
+      const y = aggOf(curType, n);
+      const pct = y.tot > 0 ? Math.min(y.paid / y.tot * 100, 100) : 0;
       const b = mk("button", "d-mini");
       b.type = "button";
-      b.setAttribute("aria-label", d.name);
+      b.setAttribute("aria-label", n);
       b.style.background = "conic-gradient(#22c55e 0% " + pct + "%," + t.c + " " + pct + "% 100%)";
       const inn = mk("div", "d-in");
-      inn.appendChild(mk("small", "d-nm", d.name));
-      inn.appendChild(mk("b", rem > 0 ? "d-due" : "d-ok", rem > 0 ? fmt(rem) + " ৳" : "✓ Paid"));
-      inn.appendChild(mk("small", "", "of " + fmt(d.amount) + " ৳"));
+      inn.appendChild(mk("small", "d-nm", n));
+      inn.appendChild(mk("b", y.rem > 0 ? "d-due" : "d-ok", y.rem > 0 ? fmt(y.rem) + " ৳" : "✓ Paid"));
+      inn.appendChild(mk("small", "", "of " + fmt(y.tot) + " ৳"));
       b.appendChild(inn);
-      b.addEventListener("click", () => openDebt(d.id));
+      b.addEventListener("click", () => openName(curType, n));
       g.appendChild(b);
     });
-    lDyn.appendChild(g);
-    lDyn.appendChild(mk("div", "empty", x.list.length ? "Payment korte circle e tap korun." : "Kono entry nei. Upor er form diye " + t.n + " entry din."));
+    $("cHint").textContent = x.list.length ? "Nam e tap korun: abar entry dite ba payment korte." : "Upore nam o amount diye entry din. Entry dile balance e jog hobe na, payment korle biyog hobe.";
 
     const heads = ["Description / Date", "Total (৳)", "Paid (৳)", "Baki (৳)"];
     const rows = x.list.map(d => {
       const p = paidOf(d), rem = Math.max(d.amount - p, 0);
       const bt = mk("button", "v-fb", "💳 Pay");
       bt.type = "button";
-      bt.addEventListener("click", () => openDebt(d.id));
+      bt.addEventListener("click", () => openName(curType, d.name));
       return { c: [d.name + " (" + fmtDate(d.date) + ")", fmt(d.amount), fmt(p), fmt(rem)], a: bt };
     });
     const tr = ["Total:", fmt(x.tot), fmt(x.paid), fmt(x.rem)];
@@ -2964,18 +2950,26 @@ wpRefresh();
     ls.fname = "MFD_All_" + t.n.replace(/\s/g, "_") + ".csv";
     ls.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
   }
-  function openList(k, focus) {
-    curType = k;
-    $("lMsg").textContent = "";
-    renderList();
-    ls.open();
-    if (focus) setTimeout(() => $("lName").focus(), 120);
-  }
+  function openList(k) { curType = k; $("cMsg").textContent = ""; renderList(); ls.open(); }
 
-  // ---- Dhap 3: ekta entry (payment + interest + history) ----
+  function addFromList() {
+    if (!curType) return;
+    if (addDebtEntry(curType, $("cName").value, parseFloat($("cAmt").value), $("cInt").value, $("cIntT").value, $("cMsg"))) {
+      $("cName").value = ""; $("cAmt").value = ""; $("cInt").value = "";
+    }
+  }
+  $("cAdd").addEventListener("click", addFromList);
+  ["cName", "cAmt", "cInt"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") addFromList(); }));
+
+  // ---- Dhap 3: ekjon er hishab (abar entry + payment + interest + history) ----
   const ds = mkSheet("dModal", "৳", 560);
   ds.top.innerHTML =
     '<div class="d-stat" id="dStat"></div>' +
+    '<div class="input-group fam-form">' +
+    '<input type="number" id="dMore" placeholder="Abar entry (৳)" inputmode="decimal">' +
+    '<input type="number" id="dMoreInt" placeholder="Interest (optional)" inputmode="decimal">' +
+    '<select id="dMoreIntT" aria-label="Interest type"><option value="p">% (percent)</option><option value="t">৳ (taka)</option></select>' +
+    '<button type="button" id="dMoreBtn">Add</button></div>' +
     '<div id="dPayRow" class="input-group">' +
     '<input type="number" id="dAmt" placeholder="Payment amount (৳)" inputmode="decimal">' +
     '<button type="button" id="dPayBtn">Pay</button></div>' +
@@ -2983,58 +2977,85 @@ wpRefresh();
     '<input type="number" id="dIntV" placeholder="Interest add korun" inputmode="decimal">' +
     '<select id="dIntT" aria-label="Interest type"><option value="p">% (percent)</option><option value="t">৳ (taka)</option></select>' +
     '<button type="button" id="dIntBtn">+ Interest</button></div>' +
-    '<div class="form-msg" id="dMsg" role="alert"></div>' +
-    '<button type="button" class="d-delbtn" id="dDel">🗑️ Ei entry muche felun</button>';
-  let curId = null;
-  ds.onClose = () => { curId = null; };
-  const find = () => DEBTS.find(d => d.id === curId);
+    '<div class="form-msg" id="dMsg" role="alert"></div>';
+  let curK = null, curNm = null;
+  ds.onClose = () => { curK = null; curNm = null; };
 
-  function renderDebtModal() {
-    const d = find();
-    if (!d) { ds.close(); return; }
-    const t = tOf(d.type);
-    const p = paidOf(d), rem = Math.max(d.amount - p, 0);
-    ds.title.textContent = t.i + " " + t.n + ": " + d.name;
-    ds.head.textContent = t.n + ": " + d.name;
-    ds.tab.textContent = "Sheet1: " + d.name;
+  function renderName() {
+    if (!curK || !curNm || !entriesOf(curK, curNm).length) { ds.close(); return; }
+    const t = tOf(curK), y = aggOf(curK, curNm);
+    ds.title.textContent = t.i + " " + t.n + ": " + curNm;
+    ds.head.textContent = t.n + ": " + curNm;
+    ds.tab.textContent = "Sheet1: " + curNm;
     const st = $("dStat");
     st.textContent = "";
-    (d.interest > 0 ? [["Total", d.amount], ["Interest", d.interest], ["Paid", p], ["Baki", rem]] : [["Total", d.amount], ["Paid", p], ["Baki", rem]]).forEach(x => {
-      const sp = mk("span", "", x[0] + ": ");
-      sp.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
+    (y.intr > 0 ? [["Total", y.tot], ["Interest", y.intr], ["Paid", y.paid], ["Baki", y.rem]] : [["Total", y.tot], ["Paid", y.paid], ["Baki", y.rem]]).forEach(z => {
+      const sp = mk("span", "", z[0] + ": ");
+      sp.appendChild(mk("b", "", fmt(z[1]) + " ৳"));
       st.appendChild(sp);
     });
-    $("dPayRow").style.display = rem > 0 ? "" : "none";
-    $("dIntRow").style.display = rem > 0 ? "" : "none";
+    $("dPayRow").style.display = y.rem > 0 ? "" : "none";
+    $("dIntRow").style.display = y.rem > 0 ? "" : "none";
 
     const heads = ["Date", "Details", "Amount (৳)"];
-    const rows = [{ c: [fmtDate(d.date), "Entry" + (d.interest > 0 ? " (" + fmt(d.principal) + " + " + fmt(d.interest) + " interest)" : ""), fmt(d.amount)] }];
-    d.pays.forEach((x, i) => rows.push({ c: [fmtDate(x.d), "Payment #" + (i + 1), "- " + fmt(x.a)] }));
-    const tr = ["", "Baki:", fmt(rem)];
-    fillSheet(ds.body, heads, rows, [2], tr, false);
-    ds.count.textContent = d.pays.length + " payment";
-    ds.fname = "MFD_" + t.n.replace(/\s/g, "_") + "_" + d.name.replace(/\s/g, "_") + ".csv";
+    const rows = [];
+    let pn = 0;
+    y.list.forEach(d => {
+      const bt = mk("button", "x-del", "🗑️ Delete");
+      bt.type = "button";
+      bt.addEventListener("click", () => {
+        if (!loaded) return;
+        const p = paidOf(d);
+        if (!confirm(fmt(d.amount) + " ৳ er entry muche felben?" + (p > 0 ? " Ager " + fmt(p) + " ৳ payment o muche jabe, ar sei taka balance e fire ashbe." : ""))) return;
+        const at = DEBTS.indexOf(d);
+        if (at >= 0) DEBTS.splice(at, 1);
+        updateAllUI();
+        persist();
+      });
+      rows.push({ c: [fmtDate(d.date), "Entry" + (d.interest > 0 ? " (" + fmt(d.principal) + " + " + fmt(d.interest) + " interest)" : ""), fmt(d.amount)], a: bt });
+      d.pays.forEach(x => { pn++; rows.push({ c: [fmtDate(x.d), "Payment #" + pn, "- " + fmt(x.a)] }); });
+    });
+    const tr = ["", "Baki:", fmt(y.rem)];
+    fillSheet(ds.body, heads, rows, [2], tr, true);
+    ds.count.textContent = y.list.length + " entry, " + pn + " payment";
+    ds.fname = "MFD_" + t.n.replace(/\s/g, "_") + "_" + curNm.replace(/\s/g, "_") + ".csv";
     ds.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
   }
 
-  function openDebt(id) {
-    curId = id;
+  function openName(k, n) {
+    curK = k; curNm = n;
     $("dMsg").textContent = "";
-    $("dAmt").value = "";
-    renderDebtModal();
+    $("dAmt").value = ""; $("dMore").value = ""; $("dMoreInt").value = ""; $("dIntV").value = "";
+    renderName();
     ds.open();
   }
 
+  function doMore() {
+    if (!curK) return;
+    if (addDebtEntry(curK, curNm, parseFloat($("dMore").value), $("dMoreInt").value, $("dMoreIntT").value, $("dMsg"))) {
+      $("dMore").value = ""; $("dMoreInt").value = "";
+    }
+  }
+  $("dMoreBtn").addEventListener("click", doMore);
+  ["dMore", "dMoreInt"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") doMore(); }));
+
   function doPay() {
-    const d = find();
-    if (!d) return;
-    const a = parseFloat($("dAmt").value);
-    const rem = d.amount - paidOf(d);
+    if (!curK) return;
+    const y = aggOf(curK, curNm);
+    let a = parseFloat($("dAmt").value);
     if (isNaN(a) || a <= 0) { $("dMsg").textContent = "Thik payment amount din."; return; }
-    if (a > rem + 0.0001) { $("dMsg").textContent = "Baki ache matro " + fmt(rem) + " ৳. Er beshi deya jabe na."; return; }
+    if (a > y.rem + 0.0001) { $("dMsg").textContent = "Baki ache matro " + fmt(y.rem) + " ৳. Er beshi deya jabe na."; return; }
     if (!loaded) { $("dMsg").textContent = "Data load hoyni, page refresh korun."; return; }
     $("dMsg").textContent = "";
-    d.pays.push({ a: a, d: todayISO() });
+    // ager entry theke shuru kore payment boshabe
+    for (const d of y.list) {
+      if (a <= 0.0001) break;
+      const r = Math.max(d.amount - paidOf(d), 0);
+      if (r <= 0) continue;
+      const take = Math.min(r, a);
+      d.pays.push({ a: take, d: todayISO() });
+      a -= take;
+    }
     $("dAmt").value = "";
     updateAllUI();
     persist();
@@ -3043,32 +3064,26 @@ wpRefresh();
   $("dAmt").addEventListener("keydown", e => { if (e.key === "Enter") doPay(); });
 
   function doInt() {
-    const d = find();
-    if (!d || !loaded) return;
+    if (!curK || !loaded) return;
     const v = parseFloat($("dIntV").value);
     if (isNaN(v) || v <= 0) { $("dMsg").textContent = "Thik Interest din."; return; }
-    const base = typeof d.principal === "number" ? d.principal : d.amount;
-    const add = Math.round((($("dIntT").value === "p") ? base * v / 100 : v) * 100) / 100;
-    if (typeof d.principal !== "number") d.principal = d.amount;
-    d.interest = Math.round(((d.interest || 0) + add) * 100) / 100;
-    d.amount = Math.round((d.amount + add) * 100) / 100;
+    const open = entriesOf(curK, curNm).filter(d => d.amount - paidOf(d) > 0.0001);
+    if (!open.length) return;
+    const isP = $("dIntT").value === "p";
+    // % hole proti baki entry te, taka hole shobcheye purono baki entry te
+    (isP ? open : [open[0]]).forEach(d => {
+      const base = typeof d.principal === "number" ? d.principal : d.amount;
+      const add = Math.round((isP ? base * v / 100 : v) * 100) / 100;
+      if (typeof d.principal !== "number") d.principal = d.amount;
+      d.interest = Math.round(((d.interest || 0) + add) * 100) / 100;
+      d.amount = Math.round((d.amount + add) * 100) / 100;
+    });
     $("dMsg").textContent = "";
     $("dIntV").value = "";
     updateAllUI();
     persist();
   }
   $("dIntBtn").addEventListener("click", doInt);
-
-  $("dDel").addEventListener("click", () => {
-    const d = find();
-    if (!d || !loaded) return;
-    const p = paidOf(d);
-    if (!confirm(d.name + " entry muche felben?" + (p > 0 ? " Ager " + fmt(p) + " ৳ payment o muche jabe, ar sei taka balance e fire ashbe." : ""))) return;
-    DEBTS.splice(DEBTS.indexOf(d), 1);
-    ds.close();
-    updateAllUI();
-    persist();
-  });
 
   // ---- updateAllUI er sathe jora ----
   const prevUpdate = updateAllUI;
@@ -3077,7 +3092,7 @@ wpRefresh();
     drawDebts();
     if (cs.isOpen()) renderCred();
     if (ls.isOpen()) renderList();
-    if (ds.isOpen()) renderDebtModal();
+    if (ds.isOpen()) renderName();
   };
   updateAllUI();
 })();

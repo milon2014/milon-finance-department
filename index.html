@@ -404,6 +404,7 @@ body *{visibility:hidden}
 <div class="excel-ribbon">
 <div class="excel-title"><span class="excel-icon">X</span><span>My_Documents_Files.xlsx</span></div>
 <div class="toolbar-actions">
+<button type="button" class="btn btn-wp" id="sheetPrintBtn">🖨️ Print</button>
 <button type="button" class="btn btn-close" id="sheetCloseBtn">✕ Close</button>
 </div>
 </div>
@@ -533,7 +534,9 @@ function loadData() {
 }
 
 let DATA = [];
-let DEBTS = []; // Credit / Loan / Credit Card entries (balance e jog hoy na, payment korle biyog hoy)
+let DEBTS = [];
+let COSTS = [];
+let LENDS = []; // All Debit: onno keu ke dhar deya (dile balance e biyog, ferot dile jog) // Family cost (Total Balance theke biyog hoy) // Credit / Loan / Credit Card entries (balance e jog hoy na, payment korle biyog hoy)
 let loaded = false;
 let isAdmin = false;
 let profile = null;
@@ -547,7 +550,13 @@ let vViewUrl = null, vViewFile = null;
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('en-IN');
 const paidTotal = () => DEBTS.reduce((s, d) => s + d.pays.reduce((x, p) => x + p.a, 0), 0);
-const total = () => DATA.reduce((s, i) => s + i.amount, 0) - paidTotal();
+const costTotal = () => COSTS.reduce((s, c) => s + c.amount, 0);
+// Milon Finance Department: shudhu income jog hoy, kokhono biyog hoy na
+const total = () => DATA.reduce((s, i) => s + i.amount, 0);
+// Total Balance = income - debt payment - family cost
+const lendTotal = () => LENDS.reduce((s, l) => s + l.amount, 0);
+const lendBack = () => LENDS.reduce((s, l) => s + l.rets.reduce((x, r) => x + r.a, 0), 0);
+const balanceNow = () => total() - paidTotal() - costTotal() - lendTotal() + lendBack();
 
 function cleanDebts(a) {
   return (Array.isArray(a) ? a : [])
@@ -562,6 +571,129 @@ function cleanDebts(a) {
       date: d.date || todayISO(),
       pays: (Array.isArray(d.pays) ? d.pays : []).filter(p => p && typeof p.a === "number" && p.a > 0).map(p => ({ a: p.a, d: p.d || todayISO() }))
     }));
+}
+
+function cleanCosts(a) {
+  return (Array.isArray(a) ? a : [])
+    .filter(c => c && typeof c.name === "string" && typeof c.amount === "number" && c.amount > 0)
+    .map(c => ({
+      id: String(c.id || ("c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))),
+      who: c.who || "milon",
+      name: c.name,
+      amount: c.amount,
+      date: c.date || todayISO()
+    }));
+}
+
+function cleanLends(a) {
+  return (Array.isArray(a) ? a : [])
+    .filter(l => l && typeof l.name === "string" && typeof l.amount === "number" && l.amount > 0)
+    .map(l => ({
+      id: String(l.id || ("l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))),
+      name: l.name,
+      amount: l.amount,
+      date: l.date || todayISO(),
+      rets: (Array.isArray(l.rets) ? l.rets : []).filter(r => r && typeof r.a === "number" && r.a > 0).map(r => ({ a: r.a, d: r.d || todayISO() }))
+    }));
+}
+
+// ===== Shared sheet helpers (print / csv / excel-style modal) =====
+function __print(ov) {
+  document.querySelectorAll(".excel-modal-overlay").forEach(o => o.classList.remove("printing"));
+  ov.classList.add("printing");
+  const done = () => { ov.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 60);
+}
+
+function downloadCsv(fn, rows) {
+  const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  try {
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = fn;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) { alert("Download hoyni."); }
+}
+
+function fillSheet(tb, heads, rows, numIdx, totalRow, act) {
+  act = act !== false;
+  tb.textContent = "";
+  const h = document.createElement("tr");
+  h.className = "table-title-row";
+  h.appendChild(cell("td", "1", "row-num"));
+  heads.forEach((t, i) => h.appendChild(cell("td", t, "", numIdx.indexOf(i) >= 0 ? "text-align:right" : "")));
+  if (act) h.appendChild(cell("td", "Action", "act-col", "text-align:center"));
+  tb.appendChild(h);
+  if (!rows.length) {
+    const r = document.createElement("tr");
+    r.appendChild(cell("td", "2", "row-num"));
+    const e = cell("td", "Kono entry nei.");
+    e.colSpan = heads.length + (act ? 1 : 0);
+    r.appendChild(e);
+    tb.appendChild(r);
+  }
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    tr.appendChild(cell("td", String(i + 2), "row-num"));
+    r.c.forEach((t, j) => tr.appendChild(cell("td", t, numIdx.indexOf(j) >= 0 ? "amount-cell" : "")));
+    if (act) {
+      const ac = cell("td", "", "act-col", "text-align:center");
+      if (r.a) ac.appendChild(r.a);
+      tr.appendChild(ac);
+    }
+    tb.appendChild(tr);
+  });
+  if (totalRow) {
+    const t = document.createElement("tr");
+    t.className = "total-row";
+    t.appendChild(cell("td", String(rows.length + 2), "row-num"));
+    totalRow.forEach((v, j) => t.appendChild(cell("td", v, numIdx.indexOf(j) >= 0 ? "amount-cell" : "")));
+    if (act) t.appendChild(cell("td", "", "act-col"));
+    tb.appendChild(t);
+  }
+}
+
+function mkSheet(id, icon, maxw) {
+  const ov = document.createElement("div");
+  ov.className = "excel-modal-overlay";
+  ov.id = id;
+  ov.innerHTML =
+    '<div class="excel-window" style="max-width:' + maxw + 'px">' +
+    '<div class="excel-ribbon"><div class="excel-title"><span class="excel-icon">' + icon + '</span><span data-t></span></div>' +
+    '<div class="toolbar-actions">' +
+    '<button type="button" class="btn btn-wp" data-p>🖨️ Print</button>' +
+    '<button type="button" class="btn btn-download" data-c>⬇️ Excel (CSV)</button>' +
+    '<button type="button" class="btn btn-close" data-x>✕ Close</button></div></div>' +
+    '<div class="d-body no-print" data-top></div>' +
+    '<div class="excel-banner"><div class="excel-banner-left"><div><h2 data-h></h2><p>Milon Finance Department</p></div></div>' +
+    '<span class="date-tag">Date: <strong data-d></strong></span></div>' +
+    '<div class="excel-grid-container"><table class="excel-table"><tbody data-b></tbody></table></div>' +
+    '<div class="excel-sheet-tabs"><span class="sheet-tab" data-s></span><span data-n></span></div></div>';
+  document.body.appendChild(ov);
+  const q = a => ov.querySelector("[" + a + "]");
+  const api = {
+    ov: ov, title: q("data-t"), head: q("data-h"), top: q("data-top"), body: q("data-b"),
+    tab: q("data-s"), count: q("data-n"), date: q("data-d"),
+    fname: "MFD_Sheet.csv", csv: null, onClose: null
+  };
+  api.isOpen = () => ov.classList.contains("active");
+  api.open = () => {
+    api.date.textContent = new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
+    ov.classList.add("active");
+  };
+  api.close = () => {
+    if (!api.isOpen()) return;
+    ov.classList.remove("active");
+    if (api.onClose) api.onClose();
+  };
+  q("data-p").addEventListener("click", () => __print(ov));
+  q("data-c").addEventListener("click", () => { if (api.csv) downloadCsv(api.fname, api.csv()); });
+  q("data-x").addEventListener("click", api.close);
+  ov.addEventListener("click", e => { if (e.target === ov) api.close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") api.close(); });
+  return api;
 }
 
 // ===== Date helpers =====
@@ -996,7 +1128,7 @@ $("excelModal").addEventListener("click", e => { if (e.target === $("excelModal"
 if (typeof claude === "undefined") {
   const p = $("printBtn");
   p.style.display = "";
-  p.addEventListener("click", () => window.print());
+  p.addEventListener("click", () => __print($("excelModal")));
 }
 
 // ===== Firebase =====
@@ -1019,7 +1151,7 @@ async function persist() {
   if (!db || !loaded || !auth || !auth.currentUser) return;
   setSync("Saving...");
   try {
-    const payload = { items: DATA, debts: DEBTS, updated: Date.now() };
+    const payload = { items: DATA, debts: DEBTS, costs: COSTS, lends: LENDS, updated: Date.now() };
     if (isAdmin) await dataRef().set(payload);
     else await dataRef().update(payload);
     setSync("Saved online ✓");
@@ -1039,9 +1171,13 @@ async function loadCloud() {
         const items = snap.data().items || [];
         DATA = items.filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
         DEBTS = cleanDebts(snap.data().debts);
+        COSTS = cleanCosts(snap.data().costs);
+        LENDS = cleanLends(snap.data().lends);
       } else {
         DATA = loadData();
         DEBTS = [];
+        COSTS = [];
+        LENDS = [];
       }
       loaded = true;
       if (!snap.exists) await persist();
@@ -1051,6 +1187,8 @@ async function loadCloud() {
       const items = Array.isArray(profile.items) ? profile.items : [];
       DATA = items.filter(i => i && typeof i.name === "string" && typeof i.amount === "number");
       DEBTS = cleanDebts(profile.debts);
+      COSTS = cleanCosts(profile.costs);
+      LENDS = cleanLends(profile.lends);
       loaded = true;
     }
     setSync("Online ✓");
@@ -1119,6 +1257,8 @@ function endSession() {
   loaded = false;
   DATA = [];
   DEBTS = [];
+  COSTS = [];
+  LENDS = [];
   isAdmin = false;
   profile = null;
   vMeta = null;
@@ -1191,7 +1331,7 @@ async function doRegister() {
     await db.collection("users").doc(cred.user.uid).set({
       name, dob, mobile, email,
       items: [],
-      debts: [],
+      debts: [], costs: [], lends: [],
       joined: Date.now(),
       lastSeen: Date.now(),
       online: true
@@ -1266,7 +1406,7 @@ async function doGoogle() {
         mobile: "",
         email: mail,
         items: [],
-        debts: [],
+        debts: [], costs: [], lends: [],
         joined: Date.now(),
         lastSeen: Date.now(),
         online: true
@@ -1807,7 +1947,7 @@ function vRenderList() {
   const tb = document.createElement("tbody");
   const title = document.createElement("tr");
   title.className = "table-title-row";
-  title.append(mk("td", "row-num", "1"), mk("td", "", "SL"), mk("td", "", "File Name"), mk("td", "", "Size"), mk("td", "", "Action"));
+  title.append(mk("td", "row-num", "1"), mk("td", "", "SL"), mk("td", "", "File Name"), mk("td", "", "Size"), mk("td", "act-col", "Action"));
   tb.appendChild(title);
 
   if (!n) {
@@ -1827,7 +1967,7 @@ function vRenderList() {
     nm.appendChild(mk("small", "", fmtDateTime(f.added)));
     const sz = mk("td", "", fmtSize(f.size));
     sz.style.whiteSpace = "nowrap";
-    const ac = mk("td", "sh-ac");
+    const ac = mk("td", "sh-ac act-col");
     const bx = mk("div", "v-acb");
     const vw = mk("button", "v-fb", "👁️ View");
     vw.type = "button";
@@ -2317,7 +2457,7 @@ wpRefresh();
 
   function draw() {
     const { s, cnt } = sums();
-    const tot = total();                                   // net balance (income - payments)
+    const tot = balanceNow();   // Total Balance = income - payment - family cost
     const gross = CATS.reduce((a, c) => a + s[c.k], 0);    // ring segments er jonno
     let top = null;
     CATS.forEach(c => { if (s[c.k] > 0 && (!top || s[c.k] > s[top.k])) top = c; });
@@ -2351,7 +2491,10 @@ wpRefresh();
     }
     ring.appendChild(inn);
     ring.addEventListener("click", () => openHist(null));
-    box.appendChild(ring);
+    const pair = mk("div", "bal-pair");
+    pair.appendChild(ring);
+    if (window.__famRing) pair.appendChild(window.__famRing());
+    box.appendChild(pair);
 
     const row = mk("div", "cat-row");
     CATS.forEach(c => {
@@ -2492,7 +2635,7 @@ wpRefresh();
 
   $("hClose").addEventListener("click", closeHist);
   ov.addEventListener("click", e => { if (e.target === ov) closeHist(); });
-  $("hPrint").addEventListener("click", () => window.print());
+  $("hPrint").addEventListener("click", () => __print(ov));
   $("hCsv").addEventListener("click", histCsv);
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeHist(); });
 
@@ -2542,8 +2685,8 @@ wpRefresh();
 (function () {
   const TYPES = [
     { k: "credit", n: "Credit",      c: "#ef4444", i: "🧾" },
-    { k: "loan",   n: "Loan",        c: "#8b5cf6", i: "🏦" },
-    { k: "card",   n: "Credit Card", c: "#0ea5e9", i: "💳" }
+    { k: "card",   n: "Credit Card", c: "#0ea5e9", i: "💳" },
+    { k: "loan",   n: "Loan",        c: "#8b5cf6", i: "🏦" }
   ];
   const tOf = k => TYPES.find(t => t.k === k) || TYPES[0];
   const paidOf = d => d.pays.reduce((s, p) => s + p.a, 0);
@@ -2605,68 +2748,88 @@ wpRefresh();
     return { list, tot, paid, rem: Math.max(tot - paid, 0) };
   }
 
-  // 3 ta boro circle: TOTAL CREDIT / TOTAL LOAN / TOTAL CARD
+  // Main page e shudhu ekta TOTAL CREDIT circle. Tar bhitore: Credit / Card / Loan, tar bhitore entry gulo.
   function drawDebts() {
     box.textContent = "";
-    // Uporer ekta circle: Credit + Loan + Credit Card er sob Baki er jogfol
     const gt = TYPES.reduce((a, t) => { const x = sumOf(t.k); a.tot += x.tot; a.paid += x.paid; a.rem += x.rem; a.n += x.list.length; return a; }, { tot: 0, paid: 0, rem: 0, n: 0 });
     const gp = gt.tot > 0 ? Math.min(gt.paid / gt.tot * 100, 100) : 0;
-    const big = mk("div", "d-ring");
-    big.style.cursor = "default";
+    const big = mk("button", "d-ring");
+    big.type = "button";
+    big.setAttribute("aria-label", "Total Credit");
     big.style.width = big.style.height = "240px";
     big.style.background = gt.tot > 0 ? "conic-gradient(#22c55e 0% " + gp + "%,#eab308 " + gp + "% 100%)" : "#e2e8f0";
     const bin = mk("div", "d-in");
     bin.appendChild(mk("small", "d-tt", "💰 TOTAL CREDIT"));
-    bin.appendChild(mk("small", "", "Credit + Loan + Card Baki"));
+    bin.appendChild(mk("small", "", "Credit + Card + Loan Baki"));
     bin.appendChild(mk("b", gt.rem > 0 ? "d-due" : "d-ok", fmt(gt.rem) + " ৳"));
     bin.appendChild(mk("small", "", gt.n + " entry"));
     big.appendChild(bin);
+    big.addEventListener("click", openCred);
     box.appendChild(big);
+  }
+
+  // ---- Dhap 1: TOTAL CREDIT (ALL CREDIT / ALL CREDIT CARD / ALL LOAN) ----
+  const cs = mkSheet("cModal", "৳", 640);
+  function renderCred() {
+    cs.title.textContent = "💰 TOTAL CREDIT";
+    cs.head.textContent = "Total Credit (Credit + Card + Loan)";
+    cs.tab.textContent = "Sheet1: Total Credit";
+    cs.top.textContent = "";
+    const g = mk("div", "d-grid");
     TYPES.forEach(t => {
       const x = sumOf(t.k);
       const pct = x.tot > 0 ? Math.min(x.paid / x.tot * 100, 100) : 0;
-      const ring = mk("button", "d-ring");
-      ring.type = "button";
-      ring.setAttribute("aria-label", "All " + t.n);
-      ring.style.background = x.tot > 0 ? "conic-gradient(#22c55e 0% " + pct + "%," + t.c + " " + pct + "% 100%)" : "#e2e8f0";
+      const b = mk("button", "d-mini d-mid");
+      b.type = "button";
+      b.setAttribute("aria-label", "All " + t.n);
+      b.style.background = x.tot > 0 ? "conic-gradient(#22c55e 0% " + pct + "%," + t.c + " " + pct + "% 100%)" : "#e2e8f0";
       const inn = mk("div", "d-in");
       inn.appendChild(mk("small", "d-tt", t.i + " ALL " + t.n.toUpperCase()));
-      inn.appendChild(mk("small", "", "Baki (Due)"));
       inn.appendChild(mk("b", x.rem > 0 ? "d-due" : "d-ok", fmt(x.rem) + " ৳"));
       inn.appendChild(mk("small", "", x.list.length + " entry"));
-      ring.appendChild(inn);
-      ring.addEventListener("click", () => openList(t.k));
-      box.appendChild(ring);
+      b.appendChild(inn);
+      b.addEventListener("click", () => openList(t.k));
+      g.appendChild(b);
     });
+    cs.top.appendChild(g);
+    cs.top.appendChild(mk("div", "empty", "Circle e tap korle bhitore entry gulo dekhben."));
+
+    const heads = ["Type", "Description / Date", "Total (৳)", "Paid (৳)", "Baki (৳)"];
+    const rows = [];
+    let T = 0, P = 0, R = 0;
+    TYPES.forEach(t => DEBTS.filter(d => d.type === t.k).forEach(d => {
+      const p = paidOf(d), rem = Math.max(d.amount - p, 0);
+      T += d.amount; P += p; R += rem;
+      rows.push({ c: [t.n, d.name + " (" + fmtDate(d.date) + ")", fmt(d.amount), fmt(p), fmt(rem)] });
+    }));
+    const tr = ["", "Total:", fmt(T), fmt(P), fmt(R)];
+    fillSheet(cs.body, heads, rows, [2, 3, 4], tr, false);
+    cs.count.textContent = rows.length + " entry";
+    cs.fname = "MFD_Total_Credit.csv";
+    cs.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
   }
+  function openCred() { renderCred(); cs.open(); }
 
-  // ---- Boro circle er vitor: entry gulo suto suto circle ----
-  const lov = mk("div", "excel-modal-overlay");
-  lov.id = "lModal";
-  lov.innerHTML =
-    '<div class="excel-window" style="max-width:560px">' +
-    '<div class="excel-ribbon"><div class="excel-title"><span class="excel-icon">৳</span><span id="lTitle"></span></div>' +
-    '<div class="toolbar-actions"><button type="button" class="btn btn-close" id="lClose">✕ Close</button></div></div>' +
-    '<div class="d-body"><div class="d-stat" id="lStat"></div>' +
-    '<div class="d-grid" id="lGrid"></div>' +
-    '<div class="empty" id="lEmpty" style="text-align:center;margin-top:8px"></div></div></div>';
-  document.body.appendChild(lov);
-
+  // ---- Dhap 2: ALL CREDIT / ALL CREDIT CARD / ALL LOAN er entry (suto circle) ----
+  const ls = mkSheet("lModal", "৳", 640);
   let curType = null;
+  ls.onClose = () => { curType = null; };
   function renderList() {
     if (!curType) return;
     const t = tOf(curType), x = sumOf(curType);
-    $("lTitle").textContent = t.i + " ALL " + t.n.toUpperCase();
-    const st = $("lStat");
-    st.textContent = "";
+    const nm = "ALL " + t.n.toUpperCase();
+    ls.title.textContent = t.i + " " + nm;
+    ls.head.textContent = nm;
+    ls.tab.textContent = "Sheet1: " + nm;
+    ls.top.textContent = "";
+    const st = mk("div", "d-stat");
     [["Total", x.tot], ["Paid", x.paid], ["Baki", x.rem]].forEach(y => {
       const sp = mk("span", "", y[0] + ": ");
       sp.appendChild(mk("b", "", fmt(y[1]) + " ৳"));
       st.appendChild(sp);
     });
-    const g = $("lGrid");
-    g.textContent = "";
-    $("lEmpty").textContent = x.list.length ? "Payment korte circle e tap korun." : "Kono entry nei. Menu > Entry Add / Remove theke " + t.n + " select kore entry din.";
+    ls.top.appendChild(st);
+    const g = mk("div", "d-grid");
     x.list.forEach(d => {
       const p = paidOf(d), rem = Math.max(d.amount - p, 0);
       const pct = Math.min(p / d.amount * 100, 100);
@@ -2682,21 +2845,28 @@ wpRefresh();
       b.addEventListener("click", () => openDebt(d.id));
       g.appendChild(b);
     });
-  }
-  function openList(k) { curType = k; renderList(); lov.classList.add("active"); }
-  function closeList() { lov.classList.remove("active"); curType = null; }
-  $("lClose").addEventListener("click", closeList);
-  lov.addEventListener("click", e => { if (e.target === lov) closeList(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeList(); });
+    ls.top.appendChild(g);
+    ls.top.appendChild(mk("div", "empty", x.list.length ? "Payment korte circle e tap korun." : "Kono entry nei. Menu > Entry Add / Remove theke " + t.n + " select kore entry din."));
 
-  // ---- Debt modal (payment + history) ----
-  const ov = mk("div", "excel-modal-overlay");
-  ov.id = "dModal";
-  ov.innerHTML =
-    '<div class="excel-window" style="max-width:560px">' +
-    '<div class="excel-ribbon"><div class="excel-title"><span class="excel-icon">৳</span><span id="dTitle"></span></div>' +
-    '<div class="toolbar-actions"><button type="button" class="btn btn-close" id="dClose">✕ Close</button></div></div>' +
-    '<div class="d-body">' +
+    const heads = ["Description / Date", "Total (৳)", "Paid (৳)", "Baki (৳)"];
+    const rows = x.list.map(d => {
+      const p = paidOf(d), rem = Math.max(d.amount - p, 0);
+      const bt = mk("button", "v-fb", "💳 Pay");
+      bt.type = "button";
+      bt.addEventListener("click", () => openDebt(d.id));
+      return { c: [d.name + " (" + fmtDate(d.date) + ")", fmt(d.amount), fmt(p), fmt(rem)], a: bt };
+    });
+    const tr = ["Total:", fmt(x.tot), fmt(x.paid), fmt(x.rem)];
+    fillSheet(ls.body, heads, rows, [1, 2, 3], tr, true);
+    ls.count.textContent = rows.length + " entry";
+    ls.fname = "MFD_All_" + t.n.replace(/\s/g, "_") + ".csv";
+    ls.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
+  }
+  function openList(k) { curType = k; renderList(); ls.open(); }
+
+  // ---- Dhap 3: ekta entry (payment + interest + history) ----
+  const ds = mkSheet("dModal", "৳", 560);
+  ds.top.innerHTML =
     '<div class="d-stat" id="dStat"></div>' +
     '<div id="dPayRow" class="input-group">' +
     '<input type="number" id="dAmt" placeholder="Payment amount (৳)" inputmode="decimal">' +
@@ -2706,47 +2876,37 @@ wpRefresh();
     '<select id="dIntT" aria-label="Interest type"><option value="p">% (percent)</option><option value="t">৳ (taka)</option></select>' +
     '<button type="button" id="dIntBtn">+ Interest</button></div>' +
     '<div class="form-msg" id="dMsg" role="alert"></div>' +
-    '<div class="d-hist" id="dHist"></div>' +
-    '<button type="button" class="d-delbtn" id="dDel">🗑️ Ei entry muche felun</button>' +
-    '</div></div>';
-  document.body.appendChild(ov);
-
+    '<button type="button" class="d-delbtn" id="dDel">🗑️ Ei entry muche felun</button>';
   let curId = null;
+  ds.onClose = () => { curId = null; };
   const find = () => DEBTS.find(d => d.id === curId);
 
   function renderDebtModal() {
     const d = find();
-    if (!d) { ov.classList.remove("active"); curId = null; return; }
+    if (!d) { ds.close(); return; }
     const t = tOf(d.type);
     const p = paidOf(d), rem = Math.max(d.amount - p, 0);
-    $("dTitle").textContent = t.i + " " + t.n + ": " + d.name;
+    ds.title.textContent = t.i + " " + t.n + ": " + d.name;
+    ds.head.textContent = t.n + ": " + d.name;
+    ds.tab.textContent = "Sheet1: " + d.name;
     const st = $("dStat");
     st.textContent = "";
     (d.interest > 0 ? [["Total", d.amount], ["Interest", d.interest], ["Paid", p], ["Baki", rem]] : [["Total", d.amount], ["Paid", p], ["Baki", rem]]).forEach(x => {
-      const s = mk("span", "", x[0] + ": ");
-      s.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
-      st.appendChild(s);
+      const sp = mk("span", "", x[0] + ": ");
+      sp.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
+      st.appendChild(sp);
     });
     $("dPayRow").style.display = rem > 0 ? "" : "none";
     $("dIntRow").style.display = rem > 0 ? "" : "none";
 
-    const h = $("dHist");
-    h.textContent = "";
-    const tbl = mk("table", "excel-table");
-    const tb = document.createElement("tbody");
-    const hr = mk("tr", "table-title-row");
-    hr.append(cell("td", "SL", "", "text-align:center"), cell("td", "Date"), cell("td", "Payment", "", "text-align:right"));
-    tb.appendChild(hr);
-    const first = mk("tr");
-    first.append(cell("td", "-", "", "text-align:center"), cell("td", fmtDate(d.date) + " (Entry" + (d.interest > 0 ? ": " + fmt(d.principal) + " + " + fmt(d.interest) + " interest" : "") + ")"), cell("td", fmt(d.amount) + " ৳ due", "amount-cell"));
-    tb.appendChild(first);
-    d.pays.forEach((x, i) => {
-      const r = mk("tr");
-      r.append(cell("td", String(i + 1), "", "text-align:center"), cell("td", fmtDate(x.d)), cell("td", "− " + fmt(x.a) + " ৳", "amount-cell"));
-      tb.appendChild(r);
-    });
-    tbl.appendChild(tb);
-    h.appendChild(tbl);
+    const heads = ["Date", "Details", "Amount (৳)"];
+    const rows = [{ c: [fmtDate(d.date), "Entry" + (d.interest > 0 ? " (" + fmt(d.principal) + " + " + fmt(d.interest) + " interest)" : ""), fmt(d.amount)] }];
+    d.pays.forEach((x, i) => rows.push({ c: [fmtDate(x.d), "Payment #" + (i + 1), "- " + fmt(x.a)] }));
+    const tr = ["", "Baki:", fmt(rem)];
+    fillSheet(ds.body, heads, rows, [2], tr, false);
+    ds.count.textContent = d.pays.length + " payment";
+    ds.fname = "MFD_" + t.n.replace(/\s/g, "_") + "_" + d.name.replace(/\s/g, "_") + ".csv";
+    ds.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
   }
 
   function openDebt(id) {
@@ -2754,9 +2914,8 @@ wpRefresh();
     $("dMsg").textContent = "";
     $("dAmt").value = "";
     renderDebtModal();
-    ov.classList.add("active");
+    ds.open();
   }
-  function closeDebt() { ov.classList.remove("active"); curId = null; }
 
   function doPay() {
     const d = find();
@@ -2764,16 +2923,17 @@ wpRefresh();
     const a = parseFloat($("dAmt").value);
     const rem = d.amount - paidOf(d);
     if (isNaN(a) || a <= 0) { $("dMsg").textContent = "Thik payment amount din."; return; }
-    if (a > rem) { $("dMsg").textContent = "Baki ache matro " + fmt(rem) + " ৳. Er beshi deya jabe na."; return; }
+    if (a > rem + 0.0001) { $("dMsg").textContent = "Baki ache matro " + fmt(rem) + " ৳. Er beshi deya jabe na."; return; }
     if (!loaded) { $("dMsg").textContent = "Data load hoyni, page refresh korun."; return; }
     $("dMsg").textContent = "";
     d.pays.push({ a: a, d: todayISO() });
     $("dAmt").value = "";
-    updateAllUI();   // balance theke biyog hoye jabe, notun circle toiri hobe na
+    updateAllUI();
     persist();
   }
-
   $("dPayBtn").addEventListener("click", doPay);
+  $("dAmt").addEventListener("keydown", e => { if (e.key === "Enter") doPay(); });
+
   function doInt() {
     const d = find();
     if (!d || !loaded) return;
@@ -2790,17 +2950,14 @@ wpRefresh();
     persist();
   }
   $("dIntBtn").addEventListener("click", doInt);
-  $("dAmt").addEventListener("keydown", e => { if (e.key === "Enter") doPay(); });
-  $("dClose").addEventListener("click", closeDebt);
-  ov.addEventListener("click", e => { if (e.target === ov) closeDebt(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDebt(); });
+
   $("dDel").addEventListener("click", () => {
     const d = find();
     if (!d || !loaded) return;
     const p = paidOf(d);
     if (!confirm(d.name + " entry muche felben?" + (p > 0 ? " Ager " + fmt(p) + " ৳ payment o muche jabe, ar sei taka balance e fire ashbe." : ""))) return;
     DEBTS.splice(DEBTS.indexOf(d), 1);
-    closeDebt();
+    ds.close();
     updateAllUI();
     persist();
   });
@@ -2810,8 +2967,373 @@ wpRefresh();
   updateAllUI = function () {
     prevUpdate();
     drawDebts();
-    if (lov.classList.contains("active")) renderList();
-    if (ov.classList.contains("active")) renderDebtModal();
+    if (cs.isOpen()) renderCred();
+    if (ls.isOpen()) renderList();
+    if (ds.isOpen()) renderDebtModal();
+  };
+  updateAllUI();
+})();
+</script>
+
+<!-- ===== MFD Family Cost add-on + print rules ===== -->
+<style>
+.bal-pair{display:flex;gap:12px;justify-content:center;align-items:center;width:100%}
+.bal-pair .bal-ring{width:min(230px,44vw);height:min(230px,44vw);padding:min(14px,2.6vw);flex-shrink:0}
+.bal-pair .bal-in b{font-size:clamp(1rem,4.6vw,1.45rem)}
+.bal-pair .bal-in small{font-size:clamp(.62rem,2.6vw,.78rem);text-align:center}
+.d-mid{width:150px;height:150px}
+.d-mid .d-in small.d-tt{white-space:normal;text-align:center;line-height:1.15}
+.fam-form{margin-bottom:8px}
+@media print{
+.no-print{display:none!important}
+.excel-modal-overlay:not(.printing){display:none!important}
+.d-hist,.item-list,.cust-body{max-height:none!important;overflow:visible!important}
+}
+</style>
+<script>
+(function () {
+  const PEOPLE = [
+    { k: "milon", n: "MILON",            c: "#10b981", i: "👨" },
+    { k: "sammi", n: "SAMMI",            c: "#f59e0b", i: "👩" },
+    { k: "labib", n: "LABIB MAHMUD",     c: "#6366f1", i: "👦" },
+    { k: "eva",   n: "ADIBA JANNAT EVA", c: "#ec4899", i: "👧" },
+    { k: "parents", n: "FATHER & MOTHER", c: "#0ea5e9", i: "👨‍👩" },
+    { k: "others", n: "OTHERS",           c: "#94a3b8", i: "📦" }
+  ];
+  const pOf = k => PEOPLE.find(p => p.k === k) || PEOPLE[0];
+  const listOf = k => COSTS.filter(c => c.who === k);
+  const sumOf = k => listOf(k).reduce((s, c) => s + c.amount, 0);
+
+  // ---- Main page: FAMILY COST circle (Balance er pashe) ----
+  window.__famRing = function () {
+    const tot = costTotal();
+    const b = mk("button", "bal-ring");
+    b.type = "button";
+    b.setAttribute("aria-label", "Family cost");
+    let grad = "#e2e8f0";
+    if (tot > 0) {
+      let acc = 0;
+      const parts = [];
+      PEOPLE.forEach(p => {
+        const v = sumOf(p.k);
+        if (v <= 0) return;
+        parts.push(p.c + " " + (acc / tot * 100) + "% " + ((acc + v) / tot * 100) + "%");
+        acc += v;
+      });
+      grad = "conic-gradient(" + parts.join(",") + ")";
+    }
+    b.style.background = grad;
+    const inn = mk("div", "bal-in");
+    inn.appendChild(mk("small", "", "👪 FAMILY COST"));
+    inn.appendChild(mk("b", "", fmt(tot) + " ৳"));
+    inn.appendChild(mk("small", "", "Balance theke biyog"));
+    b.appendChild(inn);
+    b.addEventListener("click", openFam);
+    return b;
+  };
+
+  // ---- Dhap 1: FAMILY COST (4 jon) ----
+  const fs = mkSheet("fModal", "👪", 640);
+  function renderFam() {
+    fs.title.textContent = "👪 FAMILY COST";
+    fs.head.textContent = "Family Cost";
+    fs.tab.textContent = "Sheet1: Family Cost";
+    fs.top.textContent = "";
+    const g = mk("div", "d-grid");
+    PEOPLE.forEach(p => {
+      const b = mk("button", "d-mini d-mid");
+      b.type = "button";
+      b.setAttribute("aria-label", p.n);
+      b.style.background = p.c;
+      const inn = mk("div", "d-in");
+      inn.appendChild(mk("small", "d-tt", p.i + " " + p.n));
+      inn.appendChild(mk("b", "d-due", fmt(sumOf(p.k)) + " ৳"));
+      inn.appendChild(mk("small", "", listOf(p.k).length + " entry"));
+      b.appendChild(inn);
+      b.addEventListener("click", () => openPerson(p.k));
+      g.appendChild(b);
+    });
+    fs.top.appendChild(g);
+    fs.top.appendChild(mk("div", "empty", "Nam e tap kore cost entry din. Cost dile Total Balance theke biyog hobe."));
+
+    const heads = ["Name", "Description / Date", "Amount (৳)"];
+    const sorted = COSTS.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const rows = sorted.map(c => ({ c: [pOf(c.who).n, c.name + " (" + fmtDate(c.date) + ")", fmt(c.amount)] }));
+    const tr = ["", "Total Cost:", fmt(costTotal())];
+    fillSheet(fs.body, heads, rows, [2], tr, false);
+    fs.count.textContent = rows.length + " entry";
+    fs.fname = "MFD_Family_Cost.csv";
+    fs.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
+  }
+  function openFam() { renderFam(); fs.open(); }
+
+  // ---- Dhap 2: ekjon er cost (entry + history) ----
+  const ps = mkSheet("pModal", "👤", 560);
+  let curP = null;
+  ps.onClose = () => { curP = null; };
+  ps.top.innerHTML =
+    '<div class="d-stat" id="pStat"></div>' +
+    '<div class="input-group fam-form">' +
+    '<input type="text" id="pDesc" placeholder="Cost er nam (e.g., Bazar)">' +
+    '<input type="number" id="pAmt" placeholder="Amount (৳)" inputmode="decimal">' +
+    '<button type="button" id="pAdd">Add Cost</button></div>' +
+    '<div class="form-msg" id="pMsg" role="alert"></div>';
+
+  function renderPerson() {
+    if (!curP) return;
+    const p = pOf(curP);
+    const list = listOf(curP).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    ps.title.textContent = p.i + " " + p.n + " - COST";
+    ps.head.textContent = p.n + " Cost";
+    ps.tab.textContent = "Sheet1: " + p.n;
+    const st = $("pStat");
+    st.textContent = "";
+    [["Total Cost", sumOf(curP)], ["Total Balance", balanceNow()]].forEach(x => {
+      const sp = mk("span", "", x[0] + ": ");
+      sp.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
+      st.appendChild(sp);
+    });
+    const heads = ["Description / Date", "Amount (৳)"];
+    const rows = list.map(c => {
+      const bt = mk("button", "x-del", "🗑️ Delete");
+      bt.type = "button";
+      bt.addEventListener("click", () => {
+        if (!loaded) return;
+        if (!confirm(c.name + " cost muche felben? Taka balance e fire ashbe.")) return;
+        const at = COSTS.indexOf(c);
+        if (at < 0) return;
+        COSTS.splice(at, 1);
+        updateAllUI();
+        persist();
+      });
+      return { c: [c.name + " (" + fmtDate(c.date) + ")", fmt(c.amount)], a: bt };
+    });
+    const tr = ["Total Cost:", fmt(sumOf(curP))];
+    fillSheet(ps.body, heads, rows, [1], tr, true);
+    ps.count.textContent = rows.length + " entry";
+    ps.fname = "MFD_" + p.n.replace(/\s/g, "_") + "_Cost.csv";
+    ps.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
+  }
+  function openPerson(k) {
+    curP = k;
+    $("pMsg").textContent = "";
+    $("pDesc").value = "";
+    $("pAmt").value = "";
+    renderPerson();
+    ps.open();
+  }
+  function addCost() {
+    if (!curP) return;
+    const name = $("pDesc").value.trim();
+    const a = parseFloat($("pAmt").value);
+    if (!name || isNaN(a) || a <= 0) { $("pMsg").textContent = "Please enter a valid description and amount."; return; }
+    if (!loaded) { $("pMsg").textContent = "Data load hoyni, page refresh korun."; return; }
+    $("pMsg").textContent = "";
+    COSTS.push({ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who: curP, name: name, amount: a, date: todayISO() });
+    $("pDesc").value = "";
+    $("pAmt").value = "";
+    updateAllUI();   // Total Balance theke biyog hobe
+    persist();
+  }
+  $("pAdd").addEventListener("click", addCost);
+  $("pAmt").addEventListener("keydown", e => { if (e.key === "Enter") addCost(); });
+
+  // vault files sheet er Print button
+  $("sheetPrintBtn").addEventListener("click", () => __print($("sheetModal")));
+
+  const prevUpdate = updateAllUI;
+  updateAllUI = function () {
+    prevUpdate();
+    if (fs.isOpen()) renderFam();
+    if (ps.isOpen()) renderPerson();
+  };
+  updateAllUI();
+})();
+</script>
+
+<!-- ===== MFD All Debit add-on (dhar deya taka) ===== -->
+<style>
+#lendBox{width:100%;max-width:640px;margin:26px auto 0;display:flex;flex-direction:column;align-items:center;gap:18px}
+</style>
+<script>
+(function () {
+  const retOf = l => l.rets.reduce((s, r) => s + r.a, 0);
+  const remOf = l => Math.max(l.amount - retOf(l), 0);
+
+  // ---- Main page: ALL DEBIT circle ----
+  const box = document.createElement("section");
+  box.id = "lendBox";
+  $("mainChart").parentNode.insertBefore(box, $("mainChart"));
+
+  function drawLend() {
+    box.textContent = "";
+    const out = lendTotal(), back = lendBack();
+    const rem = LENDS.reduce((s, l) => s + remOf(l), 0);
+    const pct = out > 0 ? Math.min(back / out * 100, 100) : 0;
+    const big = mk("button", "d-ring");
+    big.type = "button";
+    big.setAttribute("aria-label", "All Debit");
+    big.style.width = big.style.height = "240px";
+    big.style.background = out > 0 ? "conic-gradient(#22c55e 0% " + pct + "%,#f97316 " + pct + "% 100%)" : "#e2e8f0";
+    const inn = mk("div", "d-in");
+    inn.appendChild(mk("small", "d-tt", "📤 ALL DEBIT"));
+    inn.appendChild(mk("small", "", "Dhar dewa taka (Baki pabo)"));
+    inn.appendChild(mk("b", rem > 0 ? "d-due" : "d-ok", fmt(rem) + " ৳"));
+    inn.appendChild(mk("small", "", LENDS.length + " entry"));
+    big.appendChild(inn);
+    big.addEventListener("click", openLend);
+    box.appendChild(big);
+  }
+
+  // ---- Dhap 1: ALL DEBIT (entry + suto circle) ----
+  const bs = mkSheet("bModal", "📤", 640);
+  bs.top.innerHTML =
+    '<div class="input-group fam-form">' +
+    '<input type="text" id="bName" placeholder="Kake dhar dilen (nam)">' +
+    '<input type="number" id="bAmt" placeholder="Amount (৳)" inputmode="decimal">' +
+    '<button type="button" id="bAdd">Add Debit</button></div>' +
+    '<div class="form-msg" id="bMsg" role="alert"></div>' +
+    '<div class="d-stat" id="bStat"></div>' +
+    '<div class="d-grid" id="bGrid"></div>' +
+    '<div class="empty" id="bHint"></div>';
+
+  function renderLend() {
+    bs.title.textContent = "📤 ALL DEBIT";
+    bs.head.textContent = "All Debit (Dhar dewa taka)";
+    bs.tab.textContent = "Sheet1: All Debit";
+    const out = lendTotal(), back = lendBack(), rem = LENDS.reduce((s, l) => s + remOf(l), 0);
+    const st = $("bStat");
+    st.textContent = "";
+    [["Dilam", out], ["Ferot pelam", back], ["Baki pabo", rem]].forEach(x => {
+      const sp = mk("span", "", x[0] + ": ");
+      sp.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
+      st.appendChild(sp);
+    });
+    const g = $("bGrid");
+    g.textContent = "";
+    LENDS.forEach(l => {
+      const r = remOf(l);
+      const pct = Math.min(retOf(l) / l.amount * 100, 100);
+      const b = mk("button", "d-mini");
+      b.type = "button";
+      b.setAttribute("aria-label", l.name);
+      b.style.background = "conic-gradient(#22c55e 0% " + pct + "%,#f97316 " + pct + "% 100%)";
+      const inn = mk("div", "d-in");
+      inn.appendChild(mk("small", "d-nm", l.name));
+      inn.appendChild(mk("b", r > 0 ? "d-due" : "d-ok", r > 0 ? fmt(r) + " ৳" : "✓ Ferot"));
+      inn.appendChild(mk("small", "", "of " + fmt(l.amount) + " ৳"));
+      b.appendChild(inn);
+      b.addEventListener("click", () => openRet(l.id));
+      g.appendChild(b);
+    });
+    $("bHint").textContent = LENDS.length ? "Taka ferot pele circle e tap korun." : "Upore nam o amount diye entry din. Entry dile Total Balance theke biyog hobe.";
+
+    const heads = ["Name / Date", "Dilam (৳)", "Ferot (৳)", "Baki (৳)"];
+    const rows = LENDS.map(l => {
+      const bt = mk("button", "v-fb", "↩️ Ferot");
+      bt.type = "button";
+      bt.addEventListener("click", () => openRet(l.id));
+      return { c: [l.name + " (" + fmtDate(l.date) + ")", fmt(l.amount), fmt(retOf(l)), fmt(remOf(l))], a: bt };
+    });
+    const tr = ["Total:", fmt(out), fmt(back), fmt(rem)];
+    fillSheet(bs.body, heads, rows, [1, 2, 3], tr, true);
+    bs.count.textContent = rows.length + " entry";
+    bs.fname = "MFD_All_Debit.csv";
+    bs.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
+  }
+  function openLend() { $("bMsg").textContent = ""; renderLend(); bs.open(); }
+
+  function addLend() {
+    const name = $("bName").value.trim();
+    const a = parseFloat($("bAmt").value);
+    if (!name || isNaN(a) || a <= 0) { $("bMsg").textContent = "Please enter a valid name and amount."; return; }
+    if (!loaded) { $("bMsg").textContent = "Data load hoyni, page refresh korun."; return; }
+    $("bMsg").textContent = "";
+    LENDS.push({ id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, amount: a, date: todayISO(), rets: [] });
+    $("bName").value = "";
+    $("bAmt").value = "";
+    updateAllUI();   // balance theke biyog hobe
+    persist();
+  }
+  $("bAdd").addEventListener("click", addLend);
+  $("bAmt").addEventListener("keydown", e => { if (e.key === "Enter") addLend(); });
+
+  // ---- Dhap 2: ekjon er hishab (taka ferot) ----
+  const rs = mkSheet("rModal", "↩️", 560);
+  let curId = null;
+  rs.onClose = () => { curId = null; };
+  rs.top.innerHTML =
+    '<div class="d-stat" id="rStat"></div>' +
+    '<div id="rRow" class="input-group">' +
+    '<input type="number" id="rAmt" placeholder="Ferot paoa taka (৳)" inputmode="decimal">' +
+    '<button type="button" id="rBtn">Taka Ferot</button></div>' +
+    '<div class="form-msg" id="rMsg" role="alert"></div>' +
+    '<button type="button" class="d-delbtn" id="rDel">🗑️ Ei entry muche felun</button>';
+  const find = () => LENDS.find(l => l.id === curId);
+
+  function renderRet() {
+    const l = find();
+    if (!l) { rs.close(); return; }
+    const back = retOf(l), rem = remOf(l);
+    rs.title.textContent = "📤 " + l.name;
+    rs.head.textContent = "Debit: " + l.name;
+    rs.tab.textContent = "Sheet1: " + l.name;
+    const st = $("rStat");
+    st.textContent = "";
+    [["Dilam", l.amount], ["Ferot", back], ["Baki", rem]].forEach(x => {
+      const sp = mk("span", "", x[0] + ": ");
+      sp.appendChild(mk("b", "", fmt(x[1]) + " ৳"));
+      st.appendChild(sp);
+    });
+    $("rRow").style.display = rem > 0 ? "" : "none";
+    const heads = ["Date", "Details", "Amount (৳)"];
+    const rows = [{ c: [fmtDate(l.date), "Dhar dilam", "- " + fmt(l.amount)] }];
+    l.rets.forEach((x, i) => rows.push({ c: [fmtDate(x.d), "Ferot #" + (i + 1), "+ " + fmt(x.a)] }));
+    const tr = ["", "Baki pabo:", fmt(rem)];
+    fillSheet(rs.body, heads, rows, [2], tr, false);
+    rs.count.textContent = l.rets.length + " ferot";
+    rs.fname = "MFD_Debit_" + l.name.replace(/\s/g, "_") + ".csv";
+    rs.csv = () => [heads].concat(rows.map(r => r.c), [tr]);
+  }
+  function openRet(id) {
+    curId = id;
+    $("rMsg").textContent = "";
+    $("rAmt").value = "";
+    renderRet();
+    rs.open();
+  }
+  function doRet() {
+    const l = find();
+    if (!l) return;
+    const a = parseFloat($("rAmt").value);
+    const rem = l.amount - retOf(l);
+    if (isNaN(a) || a <= 0) { $("rMsg").textContent = "Thik amount din."; return; }
+    if (a > rem + 0.0001) { $("rMsg").textContent = "Baki ache matro " + fmt(rem) + " ৳. Er beshi deya jabe na."; return; }
+    if (!loaded) { $("rMsg").textContent = "Data load hoyni, page refresh korun."; return; }
+    $("rMsg").textContent = "";
+    l.rets.push({ a: a, d: todayISO() });
+    $("rAmt").value = "";
+    updateAllUI();   // balance e jog hobe
+    persist();
+  }
+  $("rBtn").addEventListener("click", doRet);
+  $("rAmt").addEventListener("keydown", e => { if (e.key === "Enter") doRet(); });
+  $("rDel").addEventListener("click", () => {
+    const l = find();
+    if (!l || !loaded) return;
+    if (!confirm(l.name + " entry muche felben? Je taka ferot paoni ta balance e fire ashbe.")) return;
+    LENDS.splice(LENDS.indexOf(l), 1);
+    rs.close();
+    updateAllUI();
+    persist();
+  });
+
+  const prevUpdate = updateAllUI;
+  updateAllUI = function () {
+    prevUpdate();
+    drawLend();
+    if (bs.isOpen()) renderLend();
+    if (rs.isOpen()) renderRet();
   };
   updateAllUI();
 })();
